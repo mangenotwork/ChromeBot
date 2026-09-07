@@ -1,4 +1,4 @@
-(function() {
+(function () {
     // 统一占位符
     const xpath = __XPATH__;
     const newValue = __INPUTTEXT__;
@@ -28,16 +28,61 @@
                     XPathResult.FIRST_ORDERED_NODE_TYPE,
                     null
                 ).singleNodeValue;
-                if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')) {
+                // if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')) {
+                //     return el;
+                // }
+                if (el) {
                     return el;
                 }
             } catch (e) {
                 console.error('XPath解析错误:', e);
             }
             // 模拟等待（同步阻塞，CDP环境更稳定）
-            for (let i = 0; i < 1000000; i++) {}
+            for (let i = 0; i < 1000000; i++) { }
         }
         return null;
+    }
+
+    // ====================== 新增：ContentEditable 专用输入逻辑 ======================
+    /**
+     * 处理 contenteditable="true" 的 div 元素输入
+     * @param {HTMLElement} element - 目标 div 元素
+     * @param {string} value - 要输入的文本值
+     * @returns {boolean}
+     */
+    function inputToContentEditable(element, value) {
+        if (!element || typeof value !== 'string') return false;
+
+        try {
+            // 1. 聚焦
+            element.focus();
+
+            // 2. 设置内容 (使用 innerText 避免 HTML 标签干扰，除非你需要富文本)
+            // 如果你想保留换行符等格式，可以用 element.innerHTML = value.replace(/\n/g, '<br>');
+            element.innerText = value;
+
+            // 3. 触发 InputEvent (这是 contenteditable 的标准事件)
+            const inputEvent = new InputEvent('input', {
+                bubbles: true,
+                cancelable: true,
+                data: value,
+                inputType: 'insertText',
+                isComposing: false
+            });
+            element.dispatchEvent(inputEvent);
+
+            // 4. 触发 Change 事件 (兜底)
+            const changeEvent = new Event('change', { bubbles: true });
+            element.dispatchEvent(changeEvent);
+
+            finalResult.success = true;
+            finalResult.message = 'ContentEditable 输入成功';
+            finalResult.inputValue = element.innerText;
+            return true;
+        } catch (e) {
+            finalResult.message = 'ContentEditable 输入报错: ' + e.message;
+            return false;
+        }
     }
 
     // ====================== React适配：更新React受控组件状态 ======================
@@ -68,8 +113,8 @@
                             currentTarget: element,
                             type: 'change',
                             nativeEvent: new Event('change'),
-                            preventDefault: () => {},
-                            stopPropagation: () => {},
+                            preventDefault: () => { },
+                            stopPropagation: () => { },
                             isDefaultPrevented: () => false,
                             isPropagationStopped: () => false
                         };
@@ -166,7 +211,7 @@
         // 模拟用户操作时序（CDP环境下同步替代setTimeout）
         element.blur(); // 模拟失去焦点触发验证
         // 同步延迟替代setTimeout
-        for (let i = 0; i < 500000; i++) {}
+        for (let i = 0; i < 500000; i++) { }
         element.focus(); // 重新获取焦点
 
         return true;
@@ -223,7 +268,7 @@
                 el.dispatchEvent(changeEvent);
 
                 // 短延迟（模拟真实打字间隔）
-                for (let i = 0; i < 500000; i++) {}
+                for (let i = 0; i < 500000; i++) { }
             }
 
             // 4. 最终失焦+验证
@@ -253,6 +298,10 @@
         } else {
             finalResult.elementFound = true;
 
+            // --- 判断是否为 ContentEditable ---
+            if (element.isContentEditable) {
+                inputToContentEditable(element, newValue);
+            }
             // 优先处理百度专属输入框
             if (element.id === 'chat-textarea') {
                 inputToBaiduTextareaCDP(element, newValue);
