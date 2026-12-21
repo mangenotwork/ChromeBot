@@ -1,6 +1,7 @@
 package runner
 
 import (
+	"ChromeBot/dsl/ast"
 	"ChromeBot/dsl/builtins"
 	"ChromeBot/dsl/interpreter"
 	"ChromeBot/dsl/lexer"
@@ -105,6 +106,10 @@ func countChars(line string, openChar, closeChar byte) int {
 	return count
 }
 
+// replResultVar 是 REPL 求值顶层表达式时使用的临时变量名。
+// 借助赋值语句承接表达式结果，避免使用 return 污染解释器的 hasReturn 状态。
+const replResultVar = "__chromebot_repl_last_result__"
+
 // 执行代码并输出结果
 func executeCode(input string, interp *interpreter.Interpreter) {
 	input = strings.TrimSpace(input)
@@ -116,9 +121,6 @@ func executeCode(input string, interp *interpreter.Interpreter) {
 	if handleSpecialCommands(input) {
 		return
 	}
-
-	// 记录执行前的状态
-	// 这里可以记录一些状态，如果需要的话
 
 	// 解析和执行
 	l := lexer.New(input)
@@ -134,32 +136,47 @@ func executeCode(input string, interp *interpreter.Interpreter) {
 		return
 	}
 
+	// REPL 的核心：顶层表达式需要打印求值结果（1+1 → 2）。
+	// 解释器的 Interpret 会丢弃表达式语句的返回值，因此这里把最后一个表达式
+	// 改写为对临时变量的赋值，再从上下文读回结果；语句本身仍会正常执行。
+	if isExpression(input) && len(program.Statements) > 0 {
+		if lastExprStmt, ok := program.Statements[len(program.Statements)-1].(*ast.ExpressionStmt); ok {
+			printExpressionResult(program, lastExprStmt, interp)
+			return
+		}
+	}
+
 	result, err := interp.Interpret(program)
 	if err != nil {
 		fmt.Printf("执行错误: %v\n", err)
 		return
 	}
 
-	// 关键：只输出包含return或print的结果
-	// 或者只输出表达式的值
-	shouldOutput := false
-
-	// 检查是否应该输出
+	// 只有顶层 return 会通过 Interpret 返回非 nil 值。
 	if result != nil {
-		trimmedInput := strings.TrimSpace(input)
+		printResult(result)
+	}
+}
 
-		// 如果输入以return开头，应该输出
-		if strings.HasPrefix(trimmedInput, "return ") {
-			shouldOutput = true
-		} else if isExpression(trimmedInput) { // 如果输入是表达式（不以语句关键字开头），应该输出
-			shouldOutput = true
-		} else if strings.Contains(trimmedInput, "print(") { // 如果输入包含print，已经在print函数中输出了
-			shouldOutput = false
-		}
+// printExpressionResult 执行 program，并把最后一个表达式语句的求值结果打印出来。
+// 具体做法是把该表达式改写为对临时变量的赋值，从而在不修改解释器的前提下拿到值。
+func printExpressionResult(program *ast.Program, lastExprStmt *ast.ExpressionStmt, interp *interpreter.Interpreter) {
+	statements := make([]ast.Statement, 0, len(program.Statements))
+	statements = append(statements, program.Statements[:len(program.Statements)-1]...)
+	statements = append(statements, &ast.AssignStmt{
+		Left: &ast.Identifier{Name: replResultVar},
+		Expr: lastExprStmt.Expr,
+	})
+
+	// 清掉上一次的临时结果，避免复用到旧值。
+	interp.Global().SetVar(replResultVar, nil)
+
+	if _, err := interp.Interpret(&ast.Program{Statements: statements}); err != nil {
+		fmt.Printf("执行错误: %v\n", err)
 	}
 
-	if shouldOutput {
-		printResult(result)
+	if value, ok := interp.Global().GetVar(replResultVar); ok && value != nil {
+		printResult(value)
 	}
 }
 
@@ -172,27 +189,82 @@ func isExpression(input string) bool {
 		return false
 	}
 
-	// 检查是否是语句
+	// 检查是否是语句（关键字后必须是边界字符；列表元素不含尾空格）
 	statements := []string{
-		"var ", "if ", "while ", "for ",
-		"func ", "break ", "continue ",
-		"print(",
+		"var", "if", "while", "for",
+		"func", "break", "continue",
 	}
-
 	for _, stmt := range statements {
-		if strings.HasPrefix(trimmed, stmt) {
+		if hasKeywordPrefix(trimmed, stmt) {
 			return false
 		}
 	}
+	// print 语句自带输出，不再重复打印其返回值
+	if strings.HasPrefix(trimmed, "print(") {
+		return false
+	}
 
-	// 检查是否包含赋值（但不是比较）
-	if strings.Contains(trimmed, "=") && !strings.Contains(trimmed, "==") {
-		// 包含单个等号，可能是赋值语句
+	// 检查是否包含赋值（但不是 ==、!=、<=、>= 等比较/逻辑运算符）
+	if hasAssignmentOperator(trimmed) {
 		return false
 	}
 
 	// 其他情况可能是表达式
 	return true
+}
+
+// hasKeywordPrefix 判断 s 是否以关键字 kw 开头且其后为空白/括号等边界字符。
+func hasKeywordPrefix(s, kw string) bool {
+	if !strings.HasPrefix(s, kw) {
+		return false
+	}
+	if len(s) == len(kw) {
+		return true
+	}
+	switch s[len(kw)] {
+	case ' ', '\t', '\n', '\r', '(', ';':
+		return true
+	default:
+		return false
+	}
+}
+
+// hasAssignmentOperator 判断输入中是否存在赋值号（=），但跳过 ==、!=、<=、>=。
+// 引号内的 = 视为字符串内容，不参与判断。
+func hasAssignmentOperator(s string) bool {
+	var quote byte
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if quote != 0 {
+			if c == '\\' {
+				i++
+				continue
+			}
+			if c == quote {
+				quote = 0
+			}
+			continue
+		}
+		if c == '\'' || c == '"' {
+			quote = c
+			continue
+		}
+		if c != '=' {
+			continue
+		}
+		if i+1 < len(s) && s[i+1] == '=' { // ==
+			i++
+			continue
+		}
+		if i > 0 {
+			switch s[i-1] {
+			case '!', '<', '>': // != <= >=
+				continue
+			}
+		}
+		return true
+	}
+	return false
 }
 
 // 格式化并打印结果

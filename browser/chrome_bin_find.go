@@ -1,7 +1,6 @@
 package browser
 
 import (
-	"ChromeBot/internal/host"
 	"bytes"
 	"fmt"
 	"os"
@@ -38,7 +37,10 @@ func FindChrome() (string, error) {
 		return path, nil
 	}
 
-	_, _ = host.ErrorTipBox("检测到系统未安装chrome,请安装chrome.\n chrome下载地址: https://www.google.cn/chrome/index.html ")
+	// 不再弹阻塞式 MessageBox：无交互环境（CI/服务端）会永久挂起，
+	// 这里只打印提示并把错误返回给上层。
+	fmt.Println("检测到系统未安装chrome,请安装chrome.")
+	fmt.Println("chrome下载地址: https://www.google.cn/chrome/index.html")
 
 	return "", fmt.Errorf("Chrome not found on this system ")
 }

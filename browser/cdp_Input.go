@@ -28,8 +28,7 @@ func CDPInputCancelDragging() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -52,7 +51,7 @@ func CDPInputCancelDragging() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -147,8 +146,7 @@ func CDPInputDispatchKeyEvent(params map[string]interface{}) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -172,7 +170,7 @@ func CDPInputDispatchKeyEvent(params map[string]interface{}) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -339,8 +337,7 @@ func CDPInputDispatchMouseEvent(params map[string]interface{}) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -364,7 +361,7 @@ func CDPInputDispatchMouseEvent(params map[string]interface{}) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -588,8 +585,7 @@ func CDPInputDispatchTouchEvent(params map[string]interface{}) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -613,7 +609,7 @@ func CDPInputDispatchTouchEvent(params map[string]interface{}) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -846,8 +842,7 @@ func CDPInputSetIgnoreInputEvents(ignore bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -873,7 +868,7 @@ func CDPInputSetIgnoreInputEvents(ignore bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1059,8 +1054,7 @@ func CDPInputDispatchDragEvent(params map[string]interface{}) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1084,7 +1078,7 @@ func CDPInputDispatchDragEvent(params map[string]interface{}) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1361,8 +1355,7 @@ func CDPInputEmulateTouchFromMouseEvent(params map[string]interface{}) (string, 
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1386,7 +1379,7 @@ func CDPInputEmulateTouchFromMouseEvent(params map[string]interface{}) (string, 
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1726,8 +1719,7 @@ func CDPInputImeSetComposition(params map[string]interface{}) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1751,7 +1743,7 @@ func CDPInputImeSetComposition(params map[string]interface{}) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2101,8 +2093,7 @@ func CDPInputInsertText(params map[string]interface{}) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2126,7 +2117,7 @@ func CDPInputInsertText(params map[string]interface{}) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2403,8 +2394,7 @@ func CDPInputSetInterceptDrags(enabled bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2430,7 +2420,7 @@ func CDPInputSetInterceptDrags(enabled bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2462,25 +2452,25 @@ func CDPInputSetInterceptDrags(enabled bool) (string, error) {
 // 场景描述：拦截拖拽事件以实现自定义拖拽行为
 func EnableDragInterceptionForCustomHandling() {
 	log.Println("开始启用拖拽拦截...")
-	
+
 	// 启用拖拽拦截
 	result, err := CDPInputSetInterceptDrags(true)
 	if err != nil {
 		log.Printf("启用拖拽拦截失败: %v", err)
 		return
 	}
-	
+
 	log.Printf("拖拽拦截已启用: %s", result)
-	
+
 	// 现在可以监听拖拽事件并进行自定义处理
 	// 例如：修改拖拽数据、自定义拖拽UI等
-	
+
 	// 执行自定义拖拽操作
 	log.Println("正在处理自定义拖拽逻辑...")
-	
+
 	// 处理完成后，如果需要，可以禁用拦截
 	time.Sleep(2 * time.Second)
-	
+
 	// 禁用拖拽拦截
 	result, err = CDPInputSetInterceptDrags(false)
 	if err != nil {
@@ -2488,35 +2478,35 @@ func EnableDragInterceptionForCustomHandling() {
 	} else {
 		log.Printf("拖拽拦截已禁用: %s", result)
 	}
-	
+
 	log.Println("自定义拖拽处理完成")
 }
 
 // 场景描述：拦截拖拽事件以分析拖拽行为和调试问题
 func AnalyzeDragEvents() {
 	log.Println("开始拖拽事件分析...")
-	
+
 	// 启用拖拽拦截
 	_, err := CDPInputSetInterceptDrags(true)
 	if err != nil {
 		log.Printf("无法启用拖拽拦截: %v", err)
 		return
 	}
-	
+
 	log.Println("拖拽拦截已启用，开始记录拖拽事件")
-	
+
 	// 模拟一些拖拽操作
 	// 这里可以触发各种拖拽事件进行分析
-	
+
 	// 示例：监听特定时间内的拖拽事件
 	analysisDuration := 10 * time.Second
 	log.Printf("将在 %v 内分析拖拽事件...", analysisDuration)
-	
+
 	// 在这段时间内，可以手动或自动触发拖拽操作
 	// 拖拽事件将被拦截，可以分析事件数据
-	
+
 	time.Sleep(analysisDuration)
-	
+
 	// 分析完成后禁用拦截
 	result, err := CDPInputSetInterceptDrags(false)
 	if err != nil {
@@ -2524,7 +2514,7 @@ func AnalyzeDragEvents() {
 	} else {
 		log.Printf("拖拽拦截已禁用: %s", result)
 	}
-	
+
 	// 输出分析结果
 	log.Println("拖拽事件分析完成")
 	log.Println("可以检查拦截到的拖拽事件数据进行分析和调试")
@@ -2533,27 +2523,27 @@ func AnalyzeDragEvents() {
 // 场景描述：启用拖拽拦截以防止恶意拖拽操作
 func EnableDragSecurity() {
 	log.Println("启用拖拽安全防护...")
-	
+
 	// 记录当前状态
 	originalState := false // 假设初始状态为不拦截
-	
+
 	// 启用拖拽拦截
 	result, err := CDPInputSetInterceptDrags(true)
 	if err != nil {
 		log.Printf("无法启用拖拽安全防护: %v", err)
 		return
 	}
-	
+
 	log.Printf("拖拽安全防护已启用: %s", result)
-	
+
 	// 执行敏感操作
 	log.Println("正在执行敏感操作，拖拽被临时锁定...")
-	
+
 	// 这里可以执行需要保护的敏感操作
 	// 例如：处理支付信息、敏感数据等
-	
+
 	time.Sleep(3 * time.Second)
-	
+
 	// 操作完成后恢复原始状态
 	result, err = CDPInputSetInterceptDrags(originalState)
 	if err != nil {
@@ -2561,32 +2551,32 @@ func EnableDragSecurity() {
 	} else {
 		log.Printf("拖拽状态已恢复: %s", result)
 	}
-	
+
 	log.Println("拖拽安全防护完成")
 }
 
 // 场景描述：拦截原生拖拽以实现自定义拖拽UI
 func ImplementCustomDragUI() {
 	log.Println("开始实现自定义拖拽UI...")
-	
+
 	// 启用拖拽拦截
 	_, err := CDPInputSetInterceptDrags(true)
 	if err != nil {
 		log.Printf("无法启用自定义拖拽UI: %v", err)
 		return
 	}
-	
+
 	log.Println("原生拖拽已被拦截，可以显示自定义拖拽UI")
-	
+
 	// 显示自定义拖拽UI
 	log.Println("显示自定义拖拽效果...")
-	
+
 	// 这里可以实现：
 	// 1. 自定义拖拽预览图像
 	// 2. 自定义拖拽光标
 	// 3. 自定义拖拽动画
 	// 4. 自定义放置效果
-	
+
 	// 模拟自定义拖拽过程
 	customDragSteps := []string{
 		"显示自定义拖拽开始效果",
@@ -2595,12 +2585,12 @@ func ImplementCustomDragUI() {
 		"执行自定义放置动画",
 		"完成自定义拖拽",
 	}
-	
+
 	for _, step := range customDragSteps {
 		log.Printf("执行: %s", step)
 		time.Sleep(500 * time.Millisecond)
 	}
-	
+
 	// 完成后禁用拦截
 	result, err := CDPInputSetInterceptDrags(false)
 	if err != nil {
@@ -2608,7 +2598,7 @@ func ImplementCustomDragUI() {
 	} else {
 		log.Printf("自定义拖拽UI已结束: %s", result)
 	}
-	
+
 	log.Println("自定义拖拽UI实现完成")
 }
 
@@ -2616,16 +2606,16 @@ func ImplementCustomDragUI() {
 // 场景描述：创建拖拽功能测试框架
 func CreateDragTestFramework() {
 	log.Println("初始化拖拽测试框架...")
-	
+
 	// 启用拖拽拦截以监控测试
 	_, err := CDPInputSetInterceptDrags(true)
 	if err != nil {
 		log.Printf("无法初始化拖拽测试框架: %v", err)
 		return
 	}
-	
+
 	log.Println("拖拽测试框架已就绪，开始执行测试用例...")
-	
+
 	// 执行各种拖拽测试
 	testCases := []struct {
 		name        string
@@ -2637,19 +2627,19 @@ func CreateDragTestFramework() {
 		{"拖拽取消", "测试拖拽中途取消"},
 		{"多点触控拖拽", "测试多点触控拖拽"},
 	}
-	
+
 	for _, tc := range testCases {
 		log.Printf("执行测试用例: %s - %s", tc.name, tc.description)
-		
+
 		// 这里可以执行具体的拖拽测试
 		// 拖拽事件将被拦截，可以验证事件数据
-		
+
 		// 模拟测试执行
 		time.Sleep(1 * time.Second)
-		
+
 		log.Printf("测试用例完成: %s", tc.name)
 	}
-	
+
 	// 测试完成后禁用拦截
 	result, err := CDPInputSetInterceptDrags(false)
 	if err != nil {
@@ -2657,7 +2647,7 @@ func CreateDragTestFramework() {
 	} else {
 		log.Printf("拖拽测试框架已关闭: %s", result)
 	}
-	
+
 	// 生成测试报告
 	log.Println("拖拽测试完成，生成测试报告...")
 	log.Println("测试框架执行完毕")
@@ -2666,20 +2656,20 @@ func CreateDragTestFramework() {
 // 场景描述：在系统维护期间临时禁用拖拽功能
 func TemporaryDisableDragForMaintenance() {
 	log.Println("开始系统维护，临时禁用拖拽功能...")
-	
+
 	// 记录维护开始时间
 	maintenanceStart := time.Now()
-	
+
 	// 启用拖拽拦截
 	result, err := CDPInputSetInterceptDrags(true)
 	if err != nil {
 		log.Printf("无法开始维护模式: %v", err)
 		return
 	}
-	
+
 	log.Printf("维护模式已启动: %s", result)
 	log.Println("拖拽功能已被临时禁用")
-	
+
 	// 执行维护操作
 	maintenanceTasks := []string{
 		"清理临时文件",
@@ -2687,15 +2677,15 @@ func TemporaryDisableDragForMaintenance() {
 		"优化拖拽性能",
 		"修复拖拽相关bug",
 	}
-	
+
 	for _, task := range maintenanceTasks {
 		log.Printf("执行维护任务: %s", task)
 		time.Sleep(1 * time.Second)
 	}
-	
+
 	// 计算维护时长
 	maintenanceDuration := time.Since(maintenanceStart)
-	
+
 	// 维护完成，恢复拖拽功能
 	result, err = CDPInputSetInterceptDrags(false)
 	if err != nil {
@@ -2705,8 +2695,8 @@ func TemporaryDisableDragForMaintenance() {
 		log.Printf("维护总时长: %v", maintenanceDuration)
 		log.Println("拖拽功能已恢复")
 	}
-	
+
 	log.Println("系统维护完成")
 }
 
- */
+*/

@@ -28,8 +28,7 @@ func CDPOverlayDisable() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -52,7 +51,7 @@ func CDPOverlayDisable() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -149,8 +148,7 @@ func CDPOverlayEnable() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -173,7 +171,7 @@ func CDPOverlayEnable() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -271,8 +269,7 @@ func CDPOverlayGetGridHighlightObjectsForTest() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -295,7 +292,7 @@ func CDPOverlayGetGridHighlightObjectsForTest() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -391,8 +388,7 @@ func CDPOverlayGetHighlightObjectForTest(nodeId int) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -418,7 +414,7 @@ func CDPOverlayGetHighlightObjectForTest(nodeId int) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -518,8 +514,7 @@ func CDPOverlayGetSourceOrderHighlightObjectForTest(nodeId int) (string, error) 
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -545,7 +540,7 @@ func CDPOverlayGetSourceOrderHighlightObjectForTest(nodeId int) (string, error) 
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -639,8 +634,7 @@ func CDPOverlayHideHighlight() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -663,7 +657,7 @@ func CDPOverlayHideHighlight() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -763,8 +757,7 @@ func CDPOverlayHighlightNode(nodeId int, color string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -796,7 +789,7 @@ func CDPOverlayHighlightNode(nodeId int, color string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -895,8 +888,7 @@ func CDPOverlayHighlightQuad(quad string, color string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -924,7 +916,7 @@ func CDPOverlayHighlightQuad(quad string, color string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1022,8 +1014,7 @@ func CDPOverlayHighlightRect(x int, y int, width int, height int, color string) 
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1054,7 +1045,7 @@ func CDPOverlayHighlightRect(x int, y int, width int, height int, color string) 
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1143,8 +1134,7 @@ func CDPOverlayHighlightSourceOrder(nodeID int, color string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建SourceOrderConfig（样式配置）
 	sourceOrderConfig := fmt.Sprintf(`{
@@ -1178,7 +1168,7 @@ func CDPOverlayHighlightSourceOrder(nodeID int, color string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1283,8 +1273,7 @@ func CDPOverlaySetInspectMode(mode string, highlightConfig string) (string, erro
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1311,7 +1300,7 @@ func CDPOverlaySetInspectMode(mode string, highlightConfig string) (string, erro
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1419,8 +1408,7 @@ func CDPOverlaySetPausedInDebuggerMessage(message string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息（message为nil时隐藏提示）
 	var messageParam string
@@ -1453,7 +1441,7 @@ func CDPOverlaySetPausedInDebuggerMessage(message string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1548,8 +1536,7 @@ func CDPOverlaySetShowAdHighlights(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1575,7 +1562,7 @@ func CDPOverlaySetShowAdHighlights(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1673,8 +1660,7 @@ func CDPOverlaySetShowContainerQueryOverlays(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1700,7 +1686,7 @@ func CDPOverlaySetShowContainerQueryOverlays(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1796,8 +1782,7 @@ func CDPOverlaySetShowDebugBorders(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1823,7 +1808,7 @@ func CDPOverlaySetShowDebugBorders(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1920,8 +1905,7 @@ func CDPOverlaySetShowFlexOverlays(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1947,7 +1931,7 @@ func CDPOverlaySetShowFlexOverlays(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2043,8 +2027,7 @@ func CDPOverlaySetShowFPSCounter(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2070,7 +2053,7 @@ func CDPOverlaySetShowFPSCounter(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2166,8 +2149,7 @@ func CDPOverlaySetShowGridOverlays(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2193,7 +2175,7 @@ func CDPOverlaySetShowGridOverlays(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2289,8 +2271,7 @@ func CDPOverlaySetShowHinge(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2316,7 +2297,7 @@ func CDPOverlaySetShowHinge(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2410,8 +2391,7 @@ func CDPOverlaySetShowInspectedElementAnchor(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2437,7 +2417,7 @@ func CDPOverlaySetShowInspectedElementAnchor(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2534,8 +2514,7 @@ func CDPOverlaySetShowIsolatedElements(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2561,7 +2540,7 @@ func CDPOverlaySetShowIsolatedElements(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2658,8 +2637,7 @@ func CDPOverlaySetShowLayoutShiftRegions(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2685,7 +2663,7 @@ func CDPOverlaySetShowLayoutShiftRegions(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2779,8 +2757,7 @@ func CDPOverlaySetShowPaintRects(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2806,7 +2783,7 @@ func CDPOverlaySetShowPaintRects(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2902,8 +2879,7 @@ func CDPOverlaySetShowScrollBottleneckRects(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2929,7 +2905,7 @@ func CDPOverlaySetShowScrollBottleneckRects(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3023,8 +2999,7 @@ func CDPOverlaySetShowScrollSnapOverlays(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -3050,7 +3025,7 @@ func CDPOverlaySetShowScrollSnapOverlays(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3144,8 +3119,7 @@ func CDPOverlaySetShowViewportSizeOnResize(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -3171,7 +3145,7 @@ func CDPOverlaySetShowViewportSizeOnResize(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3265,8 +3239,7 @@ func CDPOverlaySetShowWindowControlsOverlay(show bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -3292,7 +3265,7 @@ func CDPOverlaySetShowWindowControlsOverlay(show bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

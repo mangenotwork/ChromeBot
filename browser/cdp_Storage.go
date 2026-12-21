@@ -28,8 +28,7 @@ func CDPStorageClearCookies() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -53,7 +52,7 @@ func CDPStorageClearCookies() (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -127,8 +126,7 @@ func CDPStorageClearDataForOrigin(origin string, storageTypes string) (string, e
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息，带参数
 	message := fmt.Sprintf(`{
@@ -156,7 +154,7 @@ func CDPStorageClearDataForOrigin(origin string, storageTypes string) (string, e
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -245,8 +243,7 @@ func CDPStorageClearDataForStorageKey(storageKey string, storageTypes string) (s
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -274,7 +271,7 @@ func CDPStorageClearDataForStorageKey(storageKey string, storageTypes string) (s
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -361,8 +358,7 @@ func CDPStorageGetCookies() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -386,7 +382,7 @@ func CDPStorageGetCookies() (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -476,8 +472,7 @@ func CDPStorageGetUsageAndQuota(origin string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -504,7 +499,7 @@ func CDPStorageGetUsageAndQuota(origin string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -599,8 +594,7 @@ func CDPStorageSetCookies(cookiesJson string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息，直接传入拼接好的cookies数组
 	message := fmt.Sprintf(`{
@@ -627,7 +621,7 @@ func CDPStorageSetCookies(cookiesJson string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -742,8 +736,7 @@ func CDPStorageSetProtectedAudienceKAnonymity(name string, value bool) (string, 
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建 CDP 请求消息
 	message := fmt.Sprintf(`{
@@ -771,7 +764,7 @@ func CDPStorageSetProtectedAudienceKAnonymity(name string, value bool) (string, 
 	// 循环等待对应 ID 的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -860,8 +853,7 @@ func CDPStorageTrackCacheStorageForOrigin(origin string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -888,7 +880,7 @@ func CDPStorageTrackCacheStorageForOrigin(origin string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -974,8 +966,7 @@ func CDPStorageTrackCacheStorageForStorageKey(storageKey string) (string, error)
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1002,7 +993,7 @@ func CDPStorageTrackCacheStorageForStorageKey(storageKey string) (string, error)
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1088,8 +1079,7 @@ func CDPStorageTrackIndexedDBForOrigin(origin string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1116,7 +1106,7 @@ func CDPStorageTrackIndexedDBForOrigin(origin string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1202,8 +1192,7 @@ func CDPStorageTrackIndexedDBForStorageKey(storageKey string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1230,7 +1219,7 @@ func CDPStorageTrackIndexedDBForStorageKey(storageKey string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1316,8 +1305,7 @@ func CDPStorageUntrackCacheStorageForOrigin(origin string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1344,7 +1332,7 @@ func CDPStorageUntrackCacheStorageForOrigin(origin string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1431,8 +1419,7 @@ func CDPStorageUntrackCacheStorageForStorageKey(storageKey string) (string, erro
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1459,7 +1446,7 @@ func CDPStorageUntrackCacheStorageForStorageKey(storageKey string) (string, erro
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1546,8 +1533,7 @@ func CDPStorageUntrackIndexedDBForOrigin(origin string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1574,7 +1560,7 @@ func CDPStorageUntrackIndexedDBForOrigin(origin string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1661,8 +1647,7 @@ func CDPStorageUntrackIndexedDBForStorageKey(storageKey string) (string, error) 
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1689,7 +1674,7 @@ func CDPStorageUntrackIndexedDBForStorageKey(storageKey string) (string, error) 
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1776,8 +1761,7 @@ func CDPStorageClearSharedStorageEntries(origin string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1804,7 +1788,7 @@ func CDPStorageClearSharedStorageEntries(origin string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1889,8 +1873,7 @@ func CDPStorageClearTrustTokens() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1914,7 +1897,7 @@ func CDPStorageClearTrustTokens() (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1998,8 +1981,7 @@ func CDPStorageDeleteSharedStorageEntry(origin string, key string) (string, erro
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -2027,7 +2009,7 @@ func CDPStorageDeleteSharedStorageEntry(origin string, key string) (string, erro
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2117,8 +2099,7 @@ func CDPStorageDeleteStorageBucket(storageBucketId string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -2145,7 +2126,7 @@ func CDPStorageDeleteStorageBucket(storageBucketId string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2231,8 +2212,7 @@ func CDPStorageGetAffectedUrlsForThirdPartyCookieMetadata(cookieMetadataJson str
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -2259,7 +2239,7 @@ func CDPStorageGetAffectedUrlsForThirdPartyCookieMetadata(cookieMetadataJson str
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2361,8 +2341,7 @@ func CDPStorageGetInterestGroupDetails(ownerOrigin string, name string) (string,
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -2390,7 +2369,7 @@ func CDPStorageGetInterestGroupDetails(ownerOrigin string, name string) (string,
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2486,8 +2465,7 @@ func CDPStorageGetRelatedWebsiteSets() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -2511,7 +2489,7 @@ func CDPStorageGetRelatedWebsiteSets() (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2600,8 +2578,7 @@ func CDPStorageGetSharedStorageEntries(ownerOrigin string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -2628,7 +2605,7 @@ func CDPStorageGetSharedStorageEntries(ownerOrigin string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2720,8 +2697,7 @@ func CDPStorageGetSharedStorageMetadata(ownerOrigin string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -2748,7 +2724,7 @@ func CDPStorageGetSharedStorageMetadata(ownerOrigin string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2840,8 +2816,7 @@ func CDPStorageGetStorageKey(origin string, topFrameOrigin string) (string, erro
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	var message string
@@ -2880,7 +2855,7 @@ func CDPStorageGetStorageKey(origin string, topFrameOrigin string) (string, erro
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2965,8 +2940,7 @@ func CDPStorageGetTrustTokens() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -2990,7 +2964,7 @@ func CDPStorageGetTrustTokens() (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3080,8 +3054,7 @@ func CDPStorageOverrideQuotaForOrigin(origin string, quotaSize int64) (string, e
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -3109,7 +3082,7 @@ func CDPStorageOverrideQuotaForOrigin(origin string, quotaSize int64) (string, e
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3198,8 +3171,7 @@ func CDPStorageResetSharedStorageBudget(ownerOrigin string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -3226,7 +3198,7 @@ func CDPStorageResetSharedStorageBudget(ownerOrigin string) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3311,8 +3283,7 @@ func CDPStorageRunBounceTrackingMitigations() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -3336,7 +3307,7 @@ func CDPStorageRunBounceTrackingMitigations() (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3418,8 +3389,7 @@ func CDPStorageSendPendingAttributionReports() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -3443,7 +3413,7 @@ func CDPStorageSendPendingAttributionReports() (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3526,8 +3496,7 @@ func CDPStorageSetAttributionReportingLocalTestingMode(enabled bool) (string, er
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -3553,7 +3522,7 @@ func CDPStorageSetAttributionReportingLocalTestingMode(enabled bool) (string, er
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3636,8 +3605,7 @@ func CDPStorageSetAttributionReportingTracking(enable bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -3664,7 +3632,7 @@ func CDPStorageSetAttributionReportingTracking(enable bool) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3749,8 +3717,7 @@ func CDPStorageSetInterestGroupAuctionTracking(enable bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -3777,7 +3744,7 @@ func CDPStorageSetInterestGroupAuctionTracking(enable bool) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3863,8 +3830,7 @@ func CDPStorageSetSharedStorageEntry(ownerOrigin string, key string, value strin
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -3893,7 +3859,7 @@ func CDPStorageSetSharedStorageEntry(ownerOrigin string, key string, value strin
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3981,8 +3947,7 @@ func CDPStorageSetSharedStorageTracking(enable bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -4009,7 +3974,7 @@ func CDPStorageSetSharedStorageTracking(enable bool) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -4093,8 +4058,7 @@ func CDPStorageSetStorageBucketTracking(enable bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -4121,7 +4085,7 @@ func CDPStorageSetStorageBucketTracking(enable bool) (string, error) {
 	// 循环等待对应ID的响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

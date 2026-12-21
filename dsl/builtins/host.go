@@ -5,6 +5,7 @@ import (
 	"ChromeBot/internal/host"
 	"ChromeBot/utils"
 	"fmt"
+	"os"
 	"strings"
 )
 
@@ -237,13 +238,22 @@ func file(interp *interpreter.Interpreter, argMap map[string]string) {
 		utils.ShowJson(res)
 
 	case cOK:
+		// c=<path> 创建文件或目录：必须使用 c 参数本身（原实现误用了 infoArg，空路径创建必然失败）。
+		rawCArg := cArg
 		cArg, pathType = host.CheckPath(cArg)
 		fmt.Println("cArg = ", cArg, " | pathType = ", pathType)
 		var err error
-		if pathType == 1 {
-			err = host.CreateFile(infoArg)
+		if stat, statErr := os.Stat(cArg); statErr == nil && stat.IsDir() {
+			err = host.CreateDir(cArg)
+		} else if statErr != nil && (strings.HasSuffix(strings.TrimSpace(rawCArg), "/") ||
+			strings.HasSuffix(strings.TrimSpace(rawCArg), `\`)) {
+			// 以路径分隔符结尾表示创建目录
+			err = host.CreateDir(cArg)
+		} else if statErr == nil {
+			// 文件已存在：c 只负责创建，不再截断已有内容
+			fmt.Println("[Info]文件已存在: ", cArg)
 		} else {
-			err = host.CreateDir(infoArg)
+			err = host.CreateFile(cArg)
 		}
 		if err != nil {
 			fmt.Println("[Err]创建失败, err = ", err)
@@ -352,17 +362,15 @@ func file(interp *interpreter.Interpreter, argMap map[string]string) {
 			fmt.Println("[Err]缺少from")
 			break
 		}
-		fromArgPathType := 1
-		fromArg, fromArgPathType = host.CheckPath(fromArg)
-		fmt.Println("fromArg = ", fromArg, " | fromArgPathType = ", fromArgPathType)
-
-		strVal, strValOK := interp.Global().GetVar(wArg)
+		// from 指定的是变量名而不是路径，不能交给 host.CheckPath 规范化。
+		strVal, strValOK := interp.Global().GetVar(fromArg)
 		if !strValOK {
 			fmt.Printf("[Err]%s变量不存在\n", fromArg)
 			break
 		}
 
-		err := host.WriteFileOverwrite(wArg, strVal.(string))
+		content := fmt.Sprintf("%v", strVal)
+		err := host.WriteFileOverwrite(wArg, content)
 		if err != nil {
 			fmt.Println("[Err]写入文件失败, err = ", err)
 		}
@@ -374,17 +382,15 @@ func file(interp *interpreter.Interpreter, argMap map[string]string) {
 			fmt.Println("[Err]缺少from")
 			break
 		}
-		fromArgPathType := 1
-		fromArg, fromArgPathType = host.CheckPath(fromArg)
-		fmt.Println("fromArg = ", fromArg, " | fromArgPathType = ", fromArgPathType)
-
-		strVal, strValOK := interp.Global().GetVar(wArg)
+		// from 指定的是变量名而不是路径，不能交给 host.CheckPath 规范化。
+		strVal, strValOK := interp.Global().GetVar(fromArg)
 		if !strValOK {
 			fmt.Printf("[Err]%s变量不存在\n", fromArg)
 			break
 		}
 
-		err := host.AppendToFile(wArg, strVal.(string))
+		content := fmt.Sprintf("%v", strVal)
+		err := host.AppendToFile(aArg, content)
 		if err != nil {
 			fmt.Println("[Err]写入文件失败, err = ", err)
 		}

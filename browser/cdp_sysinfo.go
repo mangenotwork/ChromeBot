@@ -27,8 +27,7 @@ func CDPSystemInfoGetFeatureState(featureName string) (bool, error) {
 	if !DefaultBrowserWS() {
 		return false, nil
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		   "id": %d,
@@ -51,7 +50,7 @@ func CDPSystemInfoGetFeatureState(featureName string) (bool, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return false, fmt.Errorf("消息队列已关闭")
 			}
@@ -80,8 +79,7 @@ func CDPSystemInfoGetInfo() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 	   "id": %d,
 	   "method": "SystemInfo.getInfo"
@@ -101,7 +99,7 @@ func CDPSystemInfoGetInfo() (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -125,8 +123,7 @@ func CDPSystemInfoGetProcessInfo() (string, error) {
 	if chromeInstance.BrowserWSConn == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 SystemInfo.getProcessInfo")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "SystemInfo.getProcessInfo"
@@ -144,7 +141,7 @@ func CDPSystemInfoGetProcessInfo() (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

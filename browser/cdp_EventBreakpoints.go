@@ -37,8 +37,7 @@ func EventBreakpointsDisable() (string, error) {
 	}
 
 	// 生成请求ID
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	// EventBreakpoints.disable 方法不需要参数
@@ -64,7 +63,7 @@ func EventBreakpointsDisable() (string, error) {
 	// 监听消息队列获取响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -129,8 +128,7 @@ func EventBreakpointsRemoveInstrumentationBreakpoint(eventName string) (string, 
 	}
 
 	// 生成请求ID
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -158,7 +156,7 @@ func EventBreakpointsRemoveInstrumentationBreakpoint(eventName string) (string, 
 	// 监听消息队列获取响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -225,8 +223,7 @@ func EventBreakpointsSetInstrumentationBreakpoint(eventName string) (string, err
 	}
 
 	// 生成请求ID
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -254,7 +251,7 @@ func EventBreakpointsSetInstrumentationBreakpoint(eventName string) (string, err
 	// 监听消息队列获取响应
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

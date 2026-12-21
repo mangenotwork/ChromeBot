@@ -4,17 +4,19 @@ import (
 	"ChromeBot/dsl/ast"
 	"ChromeBot/utils"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"os"
 	"strconv"
 	"sync"
-
-	gt "github.com/mangenotwork/gathertool"
+	"sync/atomic"
 )
 
 var IsREPL = false
 
 var Const sync.Map
+
+// ctxSeq 生成进程内唯一的上下文 ID（替代原先基于时间戳的 gt.IDMd5，避免同毫秒重复）。
+var ctxSeq atomic.Int64
 
 // Value 值接口
 type Value interface{}
@@ -91,7 +93,6 @@ type Function func(args []Value) (Value, error)
 // Context 执行上下文
 type Context struct {
 	parent      *Context
-	children    []*Context
 	variables   map[string]Value
 	functions   map[string]Function
 	returnVal   *Value
@@ -99,7 +100,6 @@ type Context struct {
 	hasBreak    bool
 	hasContinue bool
 	id          string
-	mu          sync.RWMutex
 }
 
 type CtxValue struct {
@@ -108,39 +108,20 @@ type CtxValue struct {
 	Value    Value
 }
 
-// 父子变量作用域映射
-var childrenParentMapValue sync.Map
-
 // NewContext 创建上下文
 func NewContext(parent *Context) *Context {
 
-	md5Str := gt.IDMd5()
 	ctx := &Context{
 		parent:    parent,
 		variables: make(map[string]Value),
 		functions: make(map[string]Function),
-		id:        md5Str,
-		children:  []*Context{}, // 初始化子上下文列表
+		id:        strconv.FormatInt(ctxSeq.Add(1), 10),
 	}
-	utils.Debug("  **************** NewContext 创建上下文   ***************  md5Str = ", md5Str, " | parent = ", parent)
-	if parent != nil {
-		parent.mu.Lock()
-		parent.children = append(parent.children, ctx)
-		parent.mu.Unlock()
-	}
+	utils.Debug("  **************** NewContext 创建上下文   ***************  id = ", ctx.id, " | parent = ", parent)
 	return ctx
 }
 
-func (c *Context) GetChildren() []*Context {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-	// 返回副本，避免外部修改内部切片
-	children := make([]*Context, len(c.children))
-	copy(children, c.children)
-	return children
-}
-
-// SetVar 设置变量
+// SetVar 设置变量（只写入当前作用域，不再依据全局映射写回父级）
 func (c *Context) SetVar(name string, value Value) {
 
 	// 注意全局常量
@@ -153,15 +134,10 @@ func (c *Context) SetVar(name string, value Value) {
 	utils.Debug("设置变量 SetVar -> ", name, value)
 	utils.Debugf("val %T %v ", value, value)
 	c.variables[name] = value
-	// 存在父子映射作用域关系的变量，给父的值也同步了
-	if _, iscp := childrenParentMapValue.Load(c.id); iscp && c.parent != nil {
-		c.parent.variables[name] = value
-	}
 	utils.Debug(c.variables[name])
-	utils.Debugf("%s -> %v", c.id, c.variables[name])
 }
 
-// GetVar 获取变量
+// GetVar 获取变量（沿父链逐级查找，不扫描子上下文）
 func (c *Context) GetVar(name string) (Value, bool) {
 
 	// 优先获取全局常量
@@ -170,26 +146,15 @@ func (c *Context) GetVar(name string) (Value, bool) {
 		return val, ok
 	}
 
-	val, ok = c.variables[name]
-	utils.Debug("获取变量 name=", name, " |  val = ", val, " | ok = ", ok, " | ctxmd5 = ", c.id)
-
-	if !ok && c.parent != nil {
-		val, ok = c.parent.variables[name]
-		utils.Debug("获取不到变量在父里找 name=", name, " |  val = ", val, " | ok = ", ok, " | ctxmd5 = ", c.parent.id)
-		childrenParentMapValue.Store(c.id, c.parent.id)
-		if ok {
+	for ctx := c; ctx != nil; ctx = ctx.parent {
+		if val, ok = ctx.variables[name]; ok {
+			utils.Debug("获取变量 name=", name, " | val = ", val, " | ok = ", ok, " | ctxid = ", ctx.id)
 			return val, ok
 		}
 	}
-	if !ok && len(c.children) > 0 {
-		for _, item := range c.children {
-			val, ok = item.variables[name]
-			if ok {
-				return val, ok
-			}
-		}
-	}
-	return val, ok
+
+	utils.Debug("获取变量失败 name=", name, " | ctxid = ", c.id)
+	return nil, false
 }
 
 // SetFunc 设置函数
@@ -237,7 +202,15 @@ func (i *Interpreter) Interpret(program *ast.Program) (Value, error) {
 		utils.Debug(n+1, " - Interpret ==> ", stmt)
 		_ = i.evaluateStmt(stmt, i.global, n+1)
 
+		// 执行过程中的错误优先返回给调用方（不再 os.Exit，也不能被 return 掩盖）。
+		if len(i.errors) > 0 {
+			return nil, errors.Join(i.errors...)
+		}
+
 		if i.global.hasReturn {
+			if i.global.returnVal == nil {
+				return nil, nil
+			}
 			return *i.global.returnVal, nil
 		}
 	}
@@ -287,26 +260,28 @@ func (i *Interpreter) evaluateStmt(stmt ast.Statement, ctx *Context, hang int) V
 	case *ast.HostStmt:
 		return i.evaluateHostStmt(s, ctx, hang)
 	default:
-		fmt.Println("[ERROR] len:", hang, " | ", fmt.Errorf("不支持的语句类型: %T", stmt))
-		if !IsREPL {
-			os.Exit(0)
-		}
+		err := fmt.Errorf("不支持的语句类型: %T", stmt)
+		fmt.Println("[ERROR] len:", hang, " | ", err)
+		i.errors = append(i.errors, err)
 	}
 	return nil
 }
 
 func (i *Interpreter) ErrorShow(hang int, errMsg string) {
-	fmt.Println("[ERROR] len:", hang, " | ", errMsg)
-	if !IsREPL {
-		os.Exit(0)
-	}
+	err := fmt.Errorf("%s", errMsg)
+	fmt.Println("[ERROR] len:", hang, " | ", err)
+	i.errors = append(i.errors, err)
 }
 
 func (i *Interpreter) ErrorMessage(errMsg string) {
+	err := fmt.Errorf("%s", errMsg)
 	fmt.Println("[ERROR]", errMsg)
-	if !IsREPL {
-		os.Exit(0)
-	}
+	i.errors = append(i.errors, err)
+}
+
+// Errors 返回解释器累计的错误（供调用方检查）。
+func (i *Interpreter) Errors() []error {
+	return i.errors
 }
 
 func (i *Interpreter) evaluateExpr(expr ast.Expression, ctx *Context, hang int) Value {
@@ -334,10 +309,9 @@ func (i *Interpreter) evaluateExpr(expr ast.Expression, ctx *Context, hang int) 
 		if val, ok := ctx.GetVar(e.Name); ok {
 			return val
 		}
-		fmt.Println("[ERROR] len:", hang, " | ", fmt.Errorf("未定义的变量: %s", e.Name))
-		if !IsREPL {
-			os.Exit(0)
-		}
+		err := fmt.Errorf("未定义的变量: %s", e.Name)
+		fmt.Println("[ERROR] len:", hang, " | ", err)
+		i.errors = append(i.errors, err)
 
 	case *ast.BinaryExpr:
 		utils.Debug("evaluateExpr ast.BinaryExpr ==> ", e)
@@ -372,10 +346,9 @@ func (i *Interpreter) evaluateExpr(expr ast.Expression, ctx *Context, hang int) 
 		return i.evaluateChainCall(e, ctx, hang)
 
 	default:
-		fmt.Println("[ERROR] len:", hang, " | ", fmt.Errorf("不支持的表达式类型: %T", expr))
-		if !IsREPL {
-			os.Exit(0)
-		}
+		err := fmt.Errorf("不支持的表达式类型: %T", expr)
+		fmt.Println("[ERROR] len:", hang, " | ", err)
+		i.errors = append(i.errors, err)
 
 	}
 	return nil
@@ -501,26 +474,25 @@ func (i *Interpreter) evaluateBlockStmt(block *ast.BlockStmt, ctx *Context, hang
 	for _, stmt := range block.Stmts {
 		utils.Debug("evaluateBlockStmt is stmt item ==> ", stmt)
 
-		switch stmt.(type) {
+		_ = i.evaluateStmt(stmt, newCtx, hang)
 
-		case *ast.BreakStmt:
+		// 正确传播控制流：break/continue 不能当作 return 处理（否则 returnVal 为 nil 会解引用崩溃）
+		if newCtx.hasReturn {
+			ctx.hasReturn = true
+			ctx.returnVal = newCtx.returnVal
+			if newCtx.returnVal != nil {
+				return *newCtx.returnVal
+			}
+			return nil
+		}
+		if newCtx.hasBreak {
 			ctx.hasBreak = true
 			return nil
-
-		case *ast.ContinueStmt:
+		}
+		if newCtx.hasContinue {
 			ctx.hasContinue = true
 			return nil
-
-		default:
-			_ = i.evaluateStmt(stmt, newCtx, hang)
-
-			if newCtx.hasReturn || newCtx.hasBreak || newCtx.hasContinue {
-				ctx.hasReturn = true
-				ctx.returnVal = newCtx.returnVal
-				return *ctx.returnVal
-			}
 		}
-
 	}
 
 	return nil
@@ -570,16 +542,20 @@ func (i *Interpreter) evaluateWhileStmt(stmt *ast.WhileStmt, ctx *Context, hang 
 		if loopCtx.hasReturn {
 			ctx.hasReturn = true
 			ctx.returnVal = loopCtx.returnVal
-			return *ctx.returnVal
+			if loopCtx.returnVal != nil {
+				return *loopCtx.returnVal
+			}
+			return nil
+		}
+
+		// 先把本轮对变量的修改同步回父作用域，再处理 break/continue，
+		// 否则 break 前做出的修改会丢失（例如自增后的计数器）。
+		for k, v := range loopCtx.variables {
+			ctx.SetVar(k, v) // 直接设置，覆盖原有的值
 		}
 
 		if loopCtx.hasBreak {
 			break
-		}
-
-		// 如果父作用域中本来没有这个变量，但现在有了，也要设置
-		for k, v := range loopCtx.variables {
-			ctx.SetVar(k, v) // 直接设置，覆盖原有的值
 		}
 
 		if loopCtx.hasContinue {
@@ -617,7 +593,10 @@ func (i *Interpreter) evaluateForStmt(stmt *ast.ForStmt, ctx *Context, hang int)
 
 			// 检查控制流
 			if ctx.hasReturn {
-				return *ctx.returnVal
+				if ctx.returnVal != nil {
+					return *ctx.returnVal
+				}
+				return nil
 			}
 			if ctx.hasBreak {
 				ctx.hasBreak = false
@@ -714,6 +693,12 @@ func (i *Interpreter) evaluateIndexExpr(expr *ast.IndexExpr, ctx *Context, hang 
 }
 
 func (i *Interpreter) evaluateDict(dict *ast.Dict, ctx *Context, hang int) Value {
+	// 解析器错误恢复可能留下 nil 节点，避免 range nil 导致崩溃
+	if dict == nil {
+		i.errors = append(i.errors, fmt.Errorf("字典表达式为空（解析错误）"))
+		return DictType{}
+	}
+
 	result := make(DictType)
 
 	for keyExpr, valueExpr := range dict.Pairs {
@@ -906,12 +891,18 @@ func (i *Interpreter) evaluateSwitchStmt(stmt *ast.SwitchStmt, ctx *Context, han
 				caseCtx := NewContext(ctx)
 				result := i.evaluateBlockStmt(caseClause.Body, caseCtx, hang)
 
-				// 检查是否执行了 break
-				if caseCtx.hasBreak {
+				// case 内的 return 需要继续向上一层传播，否则解释器会继续执行后续语句
+				if caseCtx.hasReturn {
+					ctx.hasReturn = true
+					ctx.returnVal = caseCtx.returnVal
+					if caseCtx.returnVal != nil {
+						return *caseCtx.returnVal
+					}
 					return result
 				}
 
-				// 如果没有 break，返回结果
+				// switch 内的 break 只结束 switch
+				caseCtx.hasBreak = false
 				return result
 			}
 		}
@@ -920,7 +911,15 @@ func (i *Interpreter) evaluateSwitchStmt(stmt *ast.SwitchStmt, ctx *Context, han
 	// 执行 default
 	if stmt.Default != nil {
 		defaultCtx := NewContext(ctx)
-		return i.evaluateBlockStmt(stmt.Default, defaultCtx, hang)
+		result := i.evaluateBlockStmt(stmt.Default, defaultCtx, hang)
+		if defaultCtx.hasReturn {
+			ctx.hasReturn = true
+			ctx.returnVal = defaultCtx.returnVal
+			if defaultCtx.returnVal != nil {
+				return *defaultCtx.returnVal
+			}
+		}
+		return result
 	}
 
 	return nil
@@ -1168,25 +1167,12 @@ func (i *Interpreter) executeForInIteration(stmt *ast.ForInStmt, ctx *Context, h
 			utils.Debug("检测到 return，停止循环")
 			return false
 		}
-		if loopCtx.hasBreak {
-			utils.Debug("检测到 break，停止循环")
-			return false
-		}
-		if loopCtx.hasContinue {
-			utils.Debug("检测到 continue，跳过本次迭代剩余部分")
+		if loopCtx.hasBreak || loopCtx.hasContinue {
 			break
 		}
 	}
 
-	// 处理控制流
-	if loopCtx.hasReturn {
-		ctx.hasReturn = true
-		ctx.returnVal = loopCtx.returnVal
-		utils.Debug("检测到 return，停止循环")
-		return false
-	}
-
-	// 同步变量到父作用域
+	// 先把本轮修改同步到父作用域，再处理 break（避免 break 前修改的变量丢失）
 	for k, v := range loopCtx.variables {
 		// 跳过循环变量（已经设置过了）
 		isLoopVar := false
@@ -1200,6 +1186,23 @@ func (i *Interpreter) executeForInIteration(stmt *ast.ForInStmt, ctx *Context, h
 			ctx.SetVar(k, v)
 			utils.Debugf("同步变量到父作用域: %s = %v", k, v)
 		}
+	}
+
+	// 处理控制流
+	if loopCtx.hasReturn {
+		ctx.hasReturn = true
+		ctx.returnVal = loopCtx.returnVal
+		utils.Debug("检测到 return，停止循环")
+		return false
+	}
+
+	if loopCtx.hasBreak {
+		utils.Debug("检测到 break，停止循环")
+		return false
+	}
+
+	if loopCtx.hasContinue {
+		utils.Debug("检测到 continue，跳过本次迭代剩余部分")
 	}
 
 	return true
@@ -1306,12 +1309,14 @@ func (i *Interpreter) executeWhileInIteration(stmt *ast.WhileInStmt, ctx *Contex
 			ctx.returnVal = loopCtx.returnVal
 			return false
 		}
-		if loopCtx.hasBreak {
-			return false
-		}
-		if loopCtx.hasContinue {
+		if loopCtx.hasBreak || loopCtx.hasContinue {
 			break
 		}
+	}
+
+	// 先把本轮修改同步到父作用域，再处理 break
+	for k, v := range loopCtx.variables {
+		ctx.SetVar(k, v)
 	}
 
 	// 处理控制流
@@ -1320,10 +1325,8 @@ func (i *Interpreter) executeWhileInIteration(stmt *ast.WhileInStmt, ctx *Contex
 		ctx.returnVal = loopCtx.returnVal
 		return false
 	}
-
-	// 同步变量到父作用域
-	for k, v := range loopCtx.variables {
-		ctx.SetVar(k, v)
+	if loopCtx.hasBreak {
+		return false
 	}
 
 	return true

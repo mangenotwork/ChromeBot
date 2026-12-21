@@ -51,8 +51,7 @@ func CDPCSSAddRule(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "CSS.addRule",
@@ -74,7 +73,7 @@ func CDPCSSAddRule(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -139,8 +138,7 @@ func CDPCSSColectClassNames(styleSheetId string) (string, error) {
 		return "", fmt.Errorf("样式表ID不能为空")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -166,7 +164,7 @@ func CDPCSSColectClassNames(styleSheetId string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -203,8 +201,7 @@ func CDPCSSEnable() (string, error) {
 		return "", fmt.Errorf("BrowserWSConn 未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "CSS.enable"
@@ -223,7 +220,7 @@ func CDPCSSEnable() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -247,8 +244,7 @@ func CDPCSSDisable() (string, error) {
 		return "", fmt.Errorf("BrowserWSConn 未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "CSS.disable"
@@ -267,7 +263,7 @@ func CDPCSSDisable() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -304,8 +300,7 @@ func CDPCSSCreateStyleSheet(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -329,7 +324,7 @@ func CDPCSSCreateStyleSheet(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -426,8 +421,7 @@ func CDPCSSForcePseudoState(nodeId int, forcedPseudoClasses []string) (string, e
 		}
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建伪类数组JSON
 	pseudoClassesJSON, err := json.Marshal(forcedPseudoClasses)
@@ -460,7 +454,7 @@ func CDPCSSForcePseudoState(nodeId int, forcedPseudoClasses []string) (string, e
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -572,8 +566,7 @@ func CDPCSSForceStartingStyle(nodeId int, forced bool) (string, error) {
 		return "", fmt.Errorf("节点ID必须是正整数")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -600,7 +593,7 @@ func CDPCSSForceStartingStyle(nodeId int, forced bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -699,8 +692,7 @@ func CDPCSSGetBackgroundColors(nodeId int) (string, error) {
 		return "", fmt.Errorf("节点ID必须是正整数")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -726,7 +718,7 @@ func CDPCSSGetBackgroundColors(nodeId int) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -779,8 +771,7 @@ func CDPCSSGetComputedStyleForNode(nodeId int) (string, error) {
 		return "", fmt.Errorf("节点ID必须是正整数")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -806,7 +797,7 @@ func CDPCSSGetComputedStyleForNode(nodeId int) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1067,8 +1058,7 @@ func CDPCSSGetInlineStylesForNode(nodeId int) (string, error) {
 		return "", fmt.Errorf("节点ID必须是正整数")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1094,7 +1084,7 @@ func CDPCSSGetInlineStylesForNode(nodeId int) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1181,8 +1171,7 @@ func CDPCSSGetMatchedStylesForNode(nodeId int) (string, error) {
 		return "", fmt.Errorf("节点ID必须是正整数")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1208,7 +1197,7 @@ func CDPCSSGetMatchedStylesForNode(nodeId int) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1254,8 +1243,7 @@ func CDPCSSGetMediaQueries() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息（无参数）
 	message := fmt.Sprintf(`{
@@ -1278,7 +1266,7 @@ func CDPCSSGetMediaQueries() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1473,8 +1461,7 @@ func CDPCSSGetPlatformFontsForNode(nodeId int) (string, error) {
 		return "", fmt.Errorf("节点ID必须是正整数")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1500,7 +1487,7 @@ func CDPCSSGetPlatformFontsForNode(nodeId int) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1553,8 +1540,7 @@ func CDPCSSGetStyleSheetText(styleSheetId string) (string, error) {
 		return "", fmt.Errorf("样式表ID不能为空")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1580,7 +1566,7 @@ func CDPCSSGetStyleSheetText(styleSheetId string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1630,8 +1616,7 @@ func CDPCSSSetEffectivePropertyValueForNode(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1655,7 +1640,7 @@ func CDPCSSSetEffectivePropertyValueForNode(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1704,8 +1689,7 @@ func CDPCSSSetKeyframeKey(params string) (string, error) {
 	if chromeInstance.NowTabWSConn == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "CSS.setKeyframeKey",
@@ -1725,7 +1709,7 @@ func CDPCSSSetKeyframeKey(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1775,8 +1759,7 @@ func CDPCSSSetMediaText(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "CSS.setMediaText",
@@ -1794,7 +1777,7 @@ func CDPCSSSetMediaText(params string) (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1844,8 +1827,7 @@ func CDPCSSSetPropertyRulePropertyName(params string) (string, error) {
 	if chromeInstance.NowTabWSConn == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "CSS.setPropertyRulePropertyName",
@@ -1865,7 +1847,7 @@ func CDPCSSSetPropertyRulePropertyName(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1919,8 +1901,7 @@ func CDPCSSSetRuleSelector(params string) (string, error) {
 	if chromeInstance.NowTabWSConn == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "CSS.setRuleSelector",
@@ -1939,7 +1920,7 @@ func CDPCSSSetRuleSelector(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1996,8 +1977,7 @@ func CDPCSSSetStyleSheetText(styleSheetId, text string) (string, error) {
 		return "", fmt.Errorf("样式表文本不能为空")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 转义特殊字符
 	escapedText := strings.ReplaceAll(text, `"`, `\"`)
@@ -2029,7 +2009,7 @@ func CDPCSSSetStyleSheetText(styleSheetId, text string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2077,8 +2057,7 @@ func CDPCSSSetStyleTexts(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "CSS.setStyleTexts",
@@ -2098,7 +2077,7 @@ func CDPCSSSetStyleTexts(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2144,8 +2123,7 @@ func CDPCSSStartRuleUsageTracking() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息（无参数）
 	message := fmt.Sprintf(`{
@@ -2168,7 +2146,7 @@ func CDPCSSStartRuleUsageTracking() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2214,8 +2192,7 @@ func CDPCSSStopRuleUsageTracking() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息（无参数）
 	message := fmt.Sprintf(`{
@@ -2238,7 +2215,7 @@ func CDPCSSStopRuleUsageTracking() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2284,8 +2261,7 @@ func CDPCSSTakeCoverageDelta() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息（无参数）
 	message := fmt.Sprintf(`{
@@ -2308,7 +2284,7 @@ func CDPCSSTakeCoverageDelta() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2354,8 +2330,7 @@ func CDPCSSGetEnvironmentVariables() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息（无参数）
 	message := fmt.Sprintf(`{
@@ -2378,7 +2353,7 @@ func CDPCSSGetEnvironmentVariables() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2428,8 +2403,7 @@ func CDPCSSSetContainerQueryText(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "CSS.setContainerQueryText",
@@ -2449,7 +2423,7 @@ func CDPCSSSetContainerQueryText(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

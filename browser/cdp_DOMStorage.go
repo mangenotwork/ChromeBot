@@ -26,8 +26,7 @@ func CDPDOMStorageClear(storageId DOMStorageId) (string, error) {
 	if chromeInstance.BrowserWSConn == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.clear")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "DOMStorage.clear",
@@ -51,7 +50,7 @@ func CDPDOMStorageClear(storageId DOMStorageId) (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -129,8 +128,7 @@ func CDPDOMStorageDisable() (string, error) {
 	if chromeInstance.BrowserWSConn == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.disable")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "DOMStorage.disable"
@@ -148,7 +146,7 @@ func CDPDOMStorageDisable() (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -171,8 +169,7 @@ func CDPDOMStorageEnable() (string, error) {
 	if chromeInstance.BrowserWSConn == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.enable")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "DOMStorage.enable"
@@ -190,7 +187,7 @@ func CDPDOMStorageEnable() (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -219,8 +216,7 @@ func CDPDOMStorageGetDOMStorageItems(storageId DOMStorageId) (string, error) {
 	if chromeInstance.BrowserWSConn == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.getDOMStorageItems")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "DOMStorage.getDOMStorageItems",
@@ -244,7 +240,7 @@ func CDPDOMStorageGetDOMStorageItems(storageId DOMStorageId) (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -277,8 +273,7 @@ func CDPDOMStorageRemoveDOMStorageItem(storageId DOMStorageId, key string) (stri
 	if chromeInstance.BrowserWSConn == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.removeDOMStorageItem")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "DOMStorage.removeDOMStorageItem",
@@ -303,7 +298,7 @@ func CDPDOMStorageRemoveDOMStorageItem(storageId DOMStorageId, key string) (stri
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -337,8 +332,7 @@ func CDPDOMStorageSetDOMStorageItem(storageId DOMStorageId, key, value string) (
 	if chromeInstance.BrowserWSConn == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.setDOMStorageItem")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 转义特殊字符
 	escapedKey := strings.ReplaceAll(key, `"`, `\"`)
@@ -369,7 +363,7 @@ func CDPDOMStorageSetDOMStorageItem(storageId DOMStorageId, key, value string) (
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

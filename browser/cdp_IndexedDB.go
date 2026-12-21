@@ -28,8 +28,7 @@ func CDPIndexedDBClearObjectStore(databaseName, objectStoreName string) (string,
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -57,7 +56,7 @@ func CDPIndexedDBClearObjectStore(databaseName, objectStoreName string) (string,
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -146,8 +145,7 @@ func CDPIndexedDBDeleteDatabase(databaseName string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -174,7 +172,7 @@ func CDPIndexedDBDeleteDatabase(databaseName string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -271,8 +269,7 @@ func CDPIndexedDBDeleteObjectStoreEntries(databaseName, objectStoreName string, 
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 将KeyRange转换为JSON
 	keyRangeJSON, err := json.Marshal(keyRange)
@@ -307,7 +304,7 @@ func CDPIndexedDBDeleteObjectStoreEntries(databaseName, objectStoreName string, 
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -424,8 +421,7 @@ func CDPIndexedDBDisable() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -448,7 +444,7 @@ func CDPIndexedDBDisable() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -540,8 +536,7 @@ func CDPIndexedDBEnable() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -564,7 +559,7 @@ func CDPIndexedDBEnable() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -659,8 +654,7 @@ func CDPIndexedDBGetMetadata(databaseName string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -687,7 +681,7 @@ func CDPIndexedDBGetMetadata(databaseName string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -826,8 +820,7 @@ func CDPIndexedDBRequestData(databaseName, objectStoreName string, indexName str
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建参数
 	params := map[string]interface{}{
@@ -874,7 +867,7 @@ func CDPIndexedDBRequestData(databaseName, objectStoreName string, indexName str
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1023,8 +1016,7 @@ func CDPIndexedDBRequestDatabase(databaseName string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1051,7 +1043,7 @@ func CDPIndexedDBRequestDatabase(databaseName string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1221,8 +1213,7 @@ func CDPIndexedDBRequestDatabaseNames() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1248,7 +1239,7 @@ func CDPIndexedDBRequestDatabaseNames() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

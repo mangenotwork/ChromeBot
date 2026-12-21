@@ -14,7 +14,11 @@ import (
 
 func getAllTabData() (map[string]string, error) {
 	res := make(map[string]string)
-	tabUrl := fmt.Sprintf("http://127.0.0.1:%d/json/list", chromeInstance.Port)
+	inst, _ := getChromeState()
+	if inst == nil {
+		return res, fmt.Errorf("浏览器未初始化")
+	}
+	tabUrl := fmt.Sprintf("http://127.0.0.1:%d/json/list", inst.Port)
 	utils.Debug("tabUrl = ", tabUrl)
 
 	var e2r gt.Err2Retry = true
@@ -34,14 +38,32 @@ func getAllTabData() (map[string]string, error) {
 	log.Println("[Chrome]table List: ")
 	for _, v := range dataArr {
 
-		if v["url"].(string) == "chrome://omnibox-popup.top-chrome/" {
+		url, urlOK := v["url"].(string)
+		if !urlOK {
+			// 字段缺失/类型异常时跳过该条目，而不是 panic
+			log.Printf("[Chrome] tab 条目缺少 url 字段, 已跳过: %v", v)
+			continue
+		}
+		if url == "chrome://omnibox-popup.top-chrome/" {
 			// 跳过 Omnibox Popup
 			continue
 		}
 
-		if v["type"].(string) == "page" {
-			res[v["id"].(string)] = v["title"].(string)
-			log.Printf("id : %s  title: %s", v["id"].(string), v["title"].(string))
+		tabType, typeOK := v["type"].(string)
+		if !typeOK {
+			log.Printf("[Chrome] tab 条目缺少 type 字段, 已跳过: %v", v)
+			continue
+		}
+
+		if tabType == "page" {
+			id, idOK := v["id"].(string)
+			title, titleOK := v["title"].(string)
+			if !idOK || !titleOK {
+				log.Printf("[Chrome] tab 条目缺少 id/title 字段, 已跳过: %v", v)
+				continue
+			}
+			res[id] = title
+			log.Printf("id : %s  title: %s", id, title)
 		}
 	}
 
@@ -78,14 +100,14 @@ R:
 		return "", nil
 	}
 
-	chromeInstance.NextID++
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 	   "id": %d,
 	   "method": "Target.createTarget",
 	   "params": {
 	       "url": "chrome://newtab/"
 	   }
-	}`, chromeInstance.NextID)
+	}`, reqID)
 	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送消息失败:", err)
@@ -101,13 +123,13 @@ R:
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				log.Println("消息队列已关闭")
 				return "", fmt.Errorf("消息队列已关闭")
 			}
 			utils.Debug("收到的消息 -> ", respMsg.Content)
-			if chromeInstance.NextID == respMsg.ID {
+			if reqID == respMsg.ID {
 				result, err := gt.Json2Map(respMsg.Content)
 				if err != nil {
 					log.Println("回复内容解析错误")
@@ -118,10 +140,13 @@ R:
 					if resultDataOK {
 						resultDataMap, hasMap := resultData.(map[string]any)
 						if hasMap {
-							targetId, targetIdHas := resultDataMap["targetId"]
-							if targetIdHas {
-								SelectTab(targetId.(string))
-								return targetId.(string), nil
+							if targetIdData, targetIdHas := resultDataMap["targetId"]; targetIdHas {
+								targetId, targetIdOK := targetIdData.(string)
+								if !targetIdOK {
+									return "", fmt.Errorf("Target.createTarget 返回的 targetId 类型错误(%T)", targetIdData)
+								}
+								SelectTab(targetId)
+								return targetId, nil
 							}
 						}
 					}
@@ -129,8 +154,6 @@ R:
 				}
 
 				return respMsg.Content, nil
-			} else {
-				utils.Debug("不是自己的消息")
 			}
 
 		case <-timer.C:
@@ -147,9 +170,14 @@ func SelectTab(targetId string) {
 		return
 	}
 
+	inst, _ := getChromeState()
+	if inst == nil {
+		return
+	}
+
 	log.Println("[Chrome]切换Tab targetId = ", targetId)
 
-	tabUrl := fmt.Sprintf("http://127.0.0.1:%d/json/list", chromeInstance.Port)
+	tabUrl := fmt.Sprintf("http://127.0.0.1:%d/json/list", inst.Port)
 	utils.Debug("tabUrl = ", tabUrl)
 
 	var e2r gt.Err2Retry = true
@@ -170,34 +198,44 @@ func SelectTab(targetId string) {
 	has := false
 
 	for _, v := range dataArr {
-		if targetId == v["id"].(string) {
-			has = true
-			chromeInstance.NowTabTargetId = targetId
-			chromeInstance.NowTabWSUrl = v["webSocketDebuggerUrl"].(string)
-			chromeInstance.NowTab = v["title"].(string)
+		id, idOK := v["id"].(string)
+		if !idOK || targetId != id {
+			continue
+		}
+		wsUrl, wsOK := v["webSocketDebuggerUrl"].(string)
+		tabTitle, titleOK := v["title"].(string)
+		if !wsOK || !titleOK {
+			fmt.Printf("[Chrome] 目标tab字段异常(webSocketDebuggerUrl/title), 无法切换: %v\n", v)
+			continue
+		}
 
-			// go func() { ConnTabDone <- struct{}{} }()
+		has = true
+		inst.NowTabTargetId = targetId
+		inst.NowTabWSUrl = wsUrl
+		inst.NowTab = tabTitle
 
-			// 默认第一个Tab,并连接Chrome DevTools WebSocket
-			wsConn, err := ConnTab()
-			if err != nil {
-				fmt.Println("[Chrome] 默认连接第一个Tab出现错误, err : ", err)
-			}
-			chromeInstance.NowTabWSConn = wsConn
+		// go func() { ConnTabDone <- struct{}{} }()
 
-			session, err := GetSession()
-			if err != nil {
-				fmt.Println("[Chrome] 连接Tab的session出现错误, err : ", err)
-			}
-			log.Println("获取到 session = ", session)
-			chromeInstance.NowTabSession = session
+		// 默认第一个Tab,并连接Chrome DevTools WebSocket
+		wsConn, err := ConnTab()
+		if err != nil {
+			fmt.Println("[Chrome] 默认连接第一个Tab出现错误, err : ", err)
+			continue
+		}
+		inst.NowTabWSConn = wsConn
 
-			// 启动页面监听
-			err = PageEnable()
-			if err != nil {
-				log.Println("页面加载失败")
-			}
+		session, err := GetSession()
+		if err != nil {
+			fmt.Println("[Chrome] 连接Tab的session出现错误, err : ", err)
+			continue
+		}
+		log.Println("获取到 session = ", session)
+		inst.NowTabSession = session
 
+		// 启动页面监听
+		err = PageEnable()
+		if err != nil {
+			log.Println("页面加载失败: ", err)
 		}
 
 	}
@@ -230,15 +268,20 @@ func NowTabClose() {
 		return
 	}
 
-	chromeInstance.NextID++
+	inst, _ := getChromeState()
+	if inst == nil {
+		return
+	}
+
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 	   "id": %d,
 	   "method": "Target.closeTarget",
 	   "params": {
 	      "targetId": "%s"
 	   }
-	}`, chromeInstance.NextID, chromeInstance.NowTabTargetId)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	}`, reqID, inst.NowTabTargetId)
+	err := inst.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送消息失败:", err)
 		return
@@ -251,13 +294,13 @@ func NowTabClose() {
 
 	for {
 		select {
-		case msg, ok := <-messageQueue:
+		case msg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				log.Println("消息队列已关闭")
 				return
 			}
 			utils.Debug("收到的消息 -> ", msg.Content)
-			if chromeInstance.NextID == msg.ID {
+			if reqID == msg.ID {
 				result, err := gt.Json2Map(msg.Content)
 				if err != nil {
 					log.Println("回复内容解析错误")
@@ -268,14 +311,21 @@ func NowTabClose() {
 					if resultDataOK {
 						resultDataMap, hasMap := resultData.(map[string]any)
 						if hasMap {
-							success, successHas := resultDataMap["success"]
-							if successHas && success.(bool) {
+							if closeOK, isBool := resultDataMap["success"].(bool); isBool && closeOK {
 
 								log.Println("Target.closeTarget 关闭成功, 切换tab")
-								for tableItemKey, _ := range tabList {
-									if tableItemKey != chromeInstance.NowTabTargetId {
-										SelectTab(tableItemKey)
+								// 注意：SelectTab 会改写 NowTabTargetId，不能在遍历中边比较边切换，
+								// 否则会把刚切过去的 tab 又切回当前 tab。
+								closedTargetId := inst.NowTabTargetId
+								nextTargetId := ""
+								for tableItemKey := range tabList {
+									if tableItemKey != closedTargetId {
+										nextTargetId = tableItemKey
+										break
 									}
+								}
+								if nextTargetId != "" {
+									SelectTab(nextTargetId)
 								}
 
 							}
@@ -286,8 +336,6 @@ func NowTabClose() {
 				}
 
 				return
-			} else {
-				log.Println("不是自己的消息")
 			}
 
 		case <-timer.C:

@@ -14,7 +14,7 @@ func OpenUrl(url string) (string, error) {
 		return "", nil
 	}
 
-	chromeInstance.NextID++
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 	  "id": %d,
 	  "method": "Page.navigate",
@@ -22,7 +22,7 @@ func OpenUrl(url string) (string, error) {
 	      "url": "%s"
 	  },
 		"sessionId":"%s"
-	}`, chromeInstance.NextID, utils.FixURLProtocol(url), chromeInstance.NowTabSession)
+	}`, reqID, utils.FixURLProtocol(url), chromeInstance.NowTabSession)
 	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送消息失败:", err)
@@ -36,13 +36,13 @@ func OpenUrl(url string) (string, error) {
 
 	for {
 		select {
-		case msg, ok := <-messageQueue:
+		case msg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				log.Println("消息队列已关闭")
 				return "", fmt.Errorf("消息队列已关闭")
 			}
 			utils.Debug("OpenUrl 收到的消息 -> ", msg.Content)
-			if chromeInstance.NextID == msg.ID {
+			if reqID == msg.ID {
 				utils.Debug("OpenUrl 匹配到消息 -> ", msg.ID)
 
 				select {

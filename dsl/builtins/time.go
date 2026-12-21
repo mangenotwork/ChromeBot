@@ -159,42 +159,74 @@ var timeFormatMap = map[string]string{
 	"YYYY-MM-DD hh:mm:ss": "2006-01-02 03:04:05", // 12小时制（需配合AM/PM）
 }
 
-// 将通用时间格式符号转换为Go的时间格式模板
+// timeFormatTokens 通用时间格式符号 → Go时间格式模板。
+//
+// 注意大小写语义（文档约定）：
+//   - MM 为月份（2位），M/m 为月份（1位）；
+//   - mm 为分钟（2位），m 为月份（1位），因此不能先 ToUpper 再替换；
+//   - ss 为秒（2位），s 为秒（1位）；
+//   - HH 为24小时制（2位），hh 为12小时制（2位），H 为24小时制（1位），h 为12小时制（1位）。
+//
+// 切片必须按 token 长度从长到短排列，保证 YYYY 优先于 YY/y、MM 优先于 M、mm 优先于 m。
+var timeFormatTokens = []struct {
+	token string
+	goFmt string
+}{
+	{"YYYY", "2006"}, // 4位年份
+	{"yyyy", "2006"},
+	{"SSS", "000"}, // 毫秒
+	{"HH", "15"},   // 24小时制
+	{"hh", "03"},   // 12小时制
+	{"MM", "01"},   // 月份（2位）
+	{"mm", "04"},   // 分钟（2位）
+	{"DD", "02"},   // 日期（2位）
+	{"dd", "02"},
+	{"ss", "05"}, // 秒（2位）
+	{"YY", "06"}, // 2位年份
+	{"yy", "06"},
+	{"M", "1"},  // 月份（1位）
+	{"m", "1"},  // 单字符 m 为月份（与 mm=分钟 区分）
+	{"D", "2"},  // 日期（1位）
+	{"H", "15"}, // 24小时制（1位）
+	{"d", "2"},
+	{"h", "3"},  // 12小时制（1位）
+	{"s", "5"},  // 秒（1位）
+	{"y", "06"}, // 单字符 y 为2位年份
+}
+
+// 将通用时间格式符号转换为Go的时间格式模板。
+//
+// 先按精确格式查表，未命中时按 token 逐段替换；替换从原字符串当前下标开始做最长匹配，
+// 不做全字符串 ReplaceAll，避免 "mm" 被先替换成月份后无法再识别分钟。
 func getGoTimeFormat(inputFormat string) (string, error) {
-	// 去除首尾空格，统一大小写（兼容yyyyMMdd等写法）
-	normalizedFormat := strings.TrimSpace(strings.ToUpper(inputFormat))
+	normalizedFormat := strings.TrimSpace(inputFormat)
+	if normalizedFormat == "" {
+		return "", fmt.Errorf("不支持的时间格式：%s", inputFormat)
+	}
 
 	if goFormat, ok := timeFormatMap[normalizedFormat]; ok {
 		return goFormat, nil
 	}
 
-	// 动态替换, 规则：按字符长度从长到短替换，避免部分匹配
-	replaceRules := []struct {
-		old string
-		new string
-	}{
-		{"YYYY", "2006"},
-		{"MM", "01"},
-		{"DD", "02"},
-		{"HH", "15"}, // 24小时制
-		{"hh", "03"}, // 12小时制
-		{"mm", "04"},
-		{"ss", "05"},
-		{"SSS", "000"},
-		{"YY", "06"}, // 2位年份
-		{"M", "1"},   // 1位月份
-		{"D", "2"},   // 1位日期
-		{"H", "15"},  // 1位24小时
-		{"h", "3"},   // 1位12小时
-		{"m", "4"},   // 1位分钟
-		{"s", "5"},   // 1位秒
+	var builder strings.Builder
+	builder.Grow(len(normalizedFormat))
+	for i := 0; i < len(normalizedFormat); {
+		matched := false
+		for _, rule := range timeFormatTokens {
+			if strings.HasPrefix(normalizedFormat[i:], rule.token) {
+				builder.WriteString(rule.goFmt)
+				i += len(rule.token)
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			builder.WriteByte(normalizedFormat[i])
+			i++
+		}
 	}
 
-	goFormat := normalizedFormat
-	for _, rule := range replaceRules {
-		goFormat = strings.ReplaceAll(goFormat, rule.old, rule.new)
-	}
-
+	goFormat := builder.String()
 	// 验证替换后的格式是否合法（避免无意义格式）
 	if isInvalidFormat(goFormat) {
 		return "", fmt.Errorf("不支持的时间格式：%s", inputFormat)

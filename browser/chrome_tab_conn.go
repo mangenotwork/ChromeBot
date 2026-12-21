@@ -1,15 +1,12 @@
 package browser
 
 import (
-	"ChromeBot/internal/host"
 	"ChromeBot/utils"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log"
-	"os"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -18,8 +15,10 @@ import (
 
 // DefaultNowTab 默认当前交互Tab
 // isOP 是否是操作， 点击，输入，截图
+// 失败时返回 false（不再 os.Exit/弹阻塞框），由上层判断是否继续。
 func DefaultNowTab(isOP bool) bool {
-	if chromeInstance == nil {
+	inst, _ := getChromeState()
+	if inst == nil {
 		fmt.Println("[Chrome]未初始化浏览器进程,请执行chrome init命令进行初始化")
 		return false
 	}
@@ -29,16 +28,16 @@ func DefaultNowTab(isOP bool) bool {
 		CheckTab() // 检查当前操作是tab是否被意外丢失
 	}
 
-	if chromeInstance.NowTabWSConn != nil {
+	if inst.NowTabWSConn != nil {
 		fmt.Println("[Chrome]获取浏览器tab页聚焦")
 		return true
 	}
 
-	windowSize := chromeInstance.WindowSize
-	proxy := chromeInstance.Proxy
-	userPath := chromeInstance.UserPath
-	device := chromeInstance.Device
-	isNew := chromeInstance.IsNew
+	windowSize := inst.WindowSize
+	proxy := inst.Proxy
+	userPath := inst.UserPath
+	device := inst.Device
+	isNew := inst.IsNew
 	retryTimes := 4
 	firstTabWsOK := false
 
@@ -56,44 +55,59 @@ func DefaultNowTab(isOP bool) bool {
 			}
 		}
 		if !firstTabWsOK {
-			_, _ = host.ErrorTipBox("浏览器初始化失败！")
-			os.Exit(0)
+			fmt.Println("[Chrome] 浏览器初始化失败, 当前操作终止")
+			return false
 		}
 	}
-	chromeInstance.NowTabTargetId = targetId
-	chromeInstance.NowTabWSUrl = webSocketDebuggerUrl
+
+	// 重试可能替换了单例，重新取一次
+	inst, _ = getChromeState()
+	if inst == nil {
+		fmt.Println("[Chrome] 初始化后实例为空, 当前操作终止")
+		return false
+	}
+	inst.NowTabTargetId = targetId
+	inst.NowTabWSUrl = webSocketDebuggerUrl
 
 	// 默认第一个Tab,并连接Chrome DevTools WebSocket
 	wsConn, err := ConnTab()
 	if err != nil {
 		fmt.Println("[Chrome] 默认连接第一个Tab出现错误, err : ", err)
+		return false
 	}
-	chromeInstance.NowTabWSConn = wsConn
+	inst.NowTabWSConn = wsConn
 
 	session, err := GetSession()
 	if err != nil {
 		fmt.Println("[Chrome] 默认连接第一个Tab创建session出现错误, err : ", err)
+		return false
 	}
 	utils.Debug("获取到 session = ", session)
-	chromeInstance.NowTabSession = session
+	inst.NowTabSession = session
 
 	// 启动页面监听
 	err = PageEnable()
 	if err != nil {
-		log.Println("页面加载失败")
+		log.Println("页面加载失败: ", err)
+		return false
 	}
 	return true
 }
 
 func ConnTab() (*websocket.Conn, error) {
-	if chromeInstance.NowTabWSUrl == "" {
+	inst, _ := getChromeState()
+	if inst == nil {
+		return nil, fmt.Errorf("浏览器未初始化")
+	}
+	if inst.NowTabWSUrl == "" {
 		return nil, fmt.Errorf("url is null")
 	}
 	// 使用Dialer建立连接
-	utils.Debug("建立连接: ", chromeInstance.NowTabWSUrl)
-	conn, _, err := websocket.DefaultDialer.Dial(chromeInstance.NowTabWSUrl, nil)
+	utils.Debug("建立连接: ", inst.NowTabWSUrl)
+	conn, _, err := websocket.DefaultDialer.Dial(inst.NowTabWSUrl, nil)
 	if err != nil {
-		log.Fatal("连接失败:", err)
+		// 不终止进程：错误返回给上层，由重试/提示逻辑处理
+		return nil, fmt.Errorf("连接失败: %w", err)
 	}
 	// 启动一个goroutine来接收服务器消息
 
@@ -104,9 +118,7 @@ func ConnTab() (*websocket.Conn, error) {
 
 		defer func() {
 			if r := recover(); r != nil {
-				// 转换为错误返回，而不是 panic
-				err = fmt.Errorf("panic in read: %v", r)
-				// 记录日志但不 panic
+				// 记录日志但不 panic（goroutine 内的 panic 无法被调用方 recover）
 				log.Printf("[SafeWebSocket] Recovered panic in SafeRead: %v", r)
 			}
 		}()
@@ -116,7 +128,7 @@ func ConnTab() (*websocket.Conn, error) {
 			case <-ConnTabDone:
 				fmt.Println("[Chrome] ws 连接收到结束....")
 
-				if chromeInstance.CloseState {
+				if inst.CloseState {
 					_ = conn.Close()
 					return
 				}
@@ -138,29 +150,31 @@ func ConnTab() (*websocket.Conn, error) {
 						continue
 
 					} else {
-						log.Println("控制谷歌似乎断开了 p = ", chromeInstance.Port, " ,err = ", err)
-						chromeInstance.NowTabWSConn = nil
+						log.Println("控制谷歌似乎断开了 p = ", inst.Port, " ,err = ", err)
+						inst.NowTabWSConn = nil
 
 						// 检查4次
 						for i := 0; i < 4; i++ {
 							time.Sleep(2 * time.Second)
 							// 检查是否进程被关闭
-							isRun, err := isProcessRunning(chromeInstance.PID)
+							isRun, err := isProcessRunning(inst.PID)
 							if err != nil {
 								fmt.Println("控制谷歌似乎断开了,检查进程错误, err = ", err.Error())
 							}
-							fmt.Println("控制谷歌似乎断开了 pid = ", chromeInstance.PID, " | isRun = ", isRun)
+							fmt.Println("控制谷歌似乎断开了 pid = ", inst.PID, " | isRun = ", isRun)
 							if !isRun {
 								fmt.Println("[Chrome]浏览器进程被关闭了,请重新初始化！")
-								chromeInstance = nil
-								isInitialized = false
-								once = sync.Once{}
+								resetChromeState()
+								resetOnce()
 								break
 							}
 						}
 
 						time.Sleep(1 * time.Second)
-						nowDone <- struct{}{}
+						select {
+						case nowDone <- struct{}{}:
+						default:
+						}
 						continue
 					}
 
@@ -226,15 +240,38 @@ func ConnTab() (*websocket.Conn, error) {
 }
 
 func CloseNowTabConn() {
-	ConnTabDone <- struct{}{}
+	// 非阻塞通知：读协程若正好停在 ReadMessage，信号可能被丢弃；用超时兜底，
+	// 避免 Close() 等关闭流程被永久阻塞。
+	select {
+	case ConnTabDone <- struct{}{}:
+	case <-time.After(100 * time.Millisecond):
+		utils.Debug("[Chrome] CloseNowTabConn 通知超时, 读协程可能空闲")
+	}
+}
+
+// getJSONStringField 从 map 中取字符串字段，缺失或类型不符时返回 error（不再 panic）。
+func getJSONStringField(m map[string]interface{}, key string) (string, error) {
+	v, ok := m[key]
+	if !ok {
+		return "", fmt.Errorf("json/list 缺少字段 %s", key)
+	}
+	s, ok := v.(string)
+	if !ok {
+		return "", fmt.Errorf("json/list 字段 %s 不是字符串(%T)", key, v)
+	}
+	return s, nil
 }
 
 func GetFirstTabWs() (string, string, error) {
-	utils.Debug("c.UserPath = ", chromeInstance.UserPath)
-	isNew := !utils.PathExists(chromeInstance.UserPath)
+	inst, _ := getChromeState()
+	if inst == nil {
+		return "", "", fmt.Errorf("浏览器未初始化")
+	}
+	utils.Debug("c.UserPath = ", inst.UserPath)
+	isNew := !utils.PathExists(inst.UserPath)
 	utils.Debug("isNew = ", isNew)
-	fmt.Println("当前进程port = ", chromeInstance.Port)
-	tabUrl := fmt.Sprintf("http://127.0.0.1:%d/json/list", chromeInstance.Port)
+	fmt.Println("当前进程port = ", inst.Port)
+	tabUrl := fmt.Sprintf("http://127.0.0.1:%d/json/list", inst.Port)
 	utils.Debug("tabUrl = ", tabUrl)
 	fmt.Println("tabUrl = ", tabUrl)
 
@@ -256,18 +293,30 @@ func GetFirstTabWs() (string, string, error) {
 
 	utils.Debug("rList = ", dataArr)
 
+	var dataMap map[string]interface{}
 	if isNew && len(dataArr) > 1 {
-		dataMap := gt.Any2Map(dataArr[1])
-		targetId = dataMap["id"].(string)
-		webSocketDebuggerUrl = dataMap["webSocketDebuggerUrl"].(string)
-		chromeInstance.NowTab = dataMap["title"].(string)
+		dataMap = gt.Any2Map(dataArr[1])
 	} else if len(dataArr) > 0 {
-		dataMap := gt.Any2Map(dataArr[0])
-		targetId = dataMap["id"].(string)
-		webSocketDebuggerUrl = dataMap["webSocketDebuggerUrl"].(string)
-		chromeInstance.NowTab = dataMap["title"].(string)
+		dataMap = gt.Any2Map(dataArr[0])
 	} else {
+		// 空列表必须显式报错，否则上层会把空 targetId 当成初始化成功
+		return "", "", fmt.Errorf("[Chrome] 未找到可用的tab(/json/list 为空)")
+	}
+
+	targetId, err = getJSONStringField(dataMap, "id")
+	if err != nil {
 		return "", "", err
+	}
+	webSocketDebuggerUrl, err = getJSONStringField(dataMap, "webSocketDebuggerUrl")
+	if err != nil {
+		return "", "", err
+	}
+	// title 缺失只影响展示，不阻断初始化
+	if title, titleErr := getJSONStringField(dataMap, "title"); titleErr == nil {
+		inst.NowTab = title
+	} else {
+		utils.Debug("[Chrome] tab title 不可用: ", titleErr)
+		inst.NowTab = ""
 	}
 
 	utils.Debugf("ws url %s", webSocketDebuggerUrl)
@@ -283,7 +332,15 @@ func GetSession() (string, error) {
 }
 
 func attachToTarget() (string, error) {
-	chromeInstance.NextID++
+	inst, _ := getChromeState()
+	if inst == nil {
+		return "", fmt.Errorf("浏览器未初始化")
+	}
+	if inst.NowTabWSConn == nil {
+		return "", fmt.Errorf("当前tab连接未建立")
+	}
+
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 	   "id": %d,
 	   "method": "Target.attachToTarget",
@@ -291,8 +348,8 @@ func attachToTarget() (string, error) {
 	       "targetId": "%s",
         	"flatten": true
 	   }
-	}`, chromeInstance.NextID, chromeInstance.NowTabTargetId)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	}`, reqID, inst.NowTabTargetId)
+	err := inst.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("[Chrome]发送消息失败:", err)
 		return "", fmt.Errorf("发送消息失败")
@@ -305,13 +362,13 @@ func attachToTarget() (string, error) {
 
 	for {
 		select {
-		case msg, ok := <-messageQueue:
+		case msg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				gt.Info("消息队列已关闭")
 				return "", fmt.Errorf("消息队列已关闭")
 			}
 			utils.Debug("收到的消息 -> ", msg.Content)
-			if chromeInstance.NextID == msg.ID {
+			if reqID == msg.ID {
 				result, err := gt.Json2Map(msg.Content)
 				if err != nil {
 					gt.Error("回复内容解析错误")
@@ -320,17 +377,18 @@ func attachToTarget() (string, error) {
 					if resultDataOK {
 						resultDataMap, hasMap := resultData.(map[string]any)
 						if hasMap {
-							sessionIdData, sessionIdHas := resultDataMap["sessionId"]
-							if sessionIdHas {
-								return sessionIdData.(string), nil
+							if sessionIdData, sessionIdHas := resultDataMap["sessionId"]; sessionIdHas {
+								session, sessionOK := sessionIdData.(string)
+								if !sessionOK {
+									return "", fmt.Errorf("sessionId 字段类型错误(%T)", sessionIdData)
+								}
+								return session, nil
 							}
 						}
 					}
 				}
 
-				return msg.Content, nil
-			} else {
-				gt.Info("不是自己的消息")
+				return "", fmt.Errorf("未获取到 sessionId: %s", msg.Content)
 			}
 
 		case <-timer.C:
@@ -342,12 +400,15 @@ func attachToTarget() (string, error) {
 }
 
 func activateTarget() (string, error) {
-
-	if chromeInstance.NowTabWSConn == nil {
-		// todo
+	inst, _ := getChromeState()
+	if inst == nil {
+		return "", fmt.Errorf("浏览器未初始化")
+	}
+	if inst.NowTabWSConn == nil {
+		return "", fmt.Errorf("当前tab连接未建立")
 	}
 
-	chromeInstance.NextID++
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 	   "id": %d,
 	   "method": "Target.activateTarget",
@@ -355,8 +416,8 @@ func activateTarget() (string, error) {
 	       "targetId": "%s",
         	"flatten": true
 	   }
-	}`, chromeInstance.NextID, chromeInstance.NowTabTargetId)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	}`, reqID, inst.NowTabTargetId)
+	err := inst.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("[Chrome]发送消息失败:", err)
 		return "", fmt.Errorf("发送消息失败")
@@ -369,13 +430,13 @@ func activateTarget() (string, error) {
 
 	for {
 		select {
-		case msg, ok := <-messageQueue:
+		case msg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				utils.Debug("消息队列已关闭")
 				return "", fmt.Errorf("消息队列已关闭")
 			}
 			utils.Debug("收到的消息 -> ", msg.Content)
-			if chromeInstance.NextID == msg.ID {
+			if reqID == msg.ID {
 				result, err := gt.Json2Map(msg.Content)
 				if err != nil {
 					utils.Debug("回复内容解析错误")
@@ -384,17 +445,19 @@ func activateTarget() (string, error) {
 					if resultDataOK {
 						resultDataMap, hasMap := resultData.(map[string]any)
 						if hasMap {
-							sessionIdData, sessionIdHas := resultDataMap["sessionId"]
-							if sessionIdHas {
-								return sessionIdData.(string), nil
+							if sessionIdData, sessionIdHas := resultDataMap["sessionId"]; sessionIdHas {
+								session, sessionOK := sessionIdData.(string)
+								if !sessionOK {
+									return "", fmt.Errorf("sessionId 字段类型错误(%T)", sessionIdData)
+								}
+								return session, nil
 							}
 						}
 					}
 				}
 
+				// activateTarget 的正常响应本来就没有 sessionId，返回原始内容由上层判断
 				return msg.Content, nil
-			} else {
-				utils.Debug("不是自己的消息")
 			}
 
 		case <-timer.C:

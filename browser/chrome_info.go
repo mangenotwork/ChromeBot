@@ -52,7 +52,10 @@ func GetFileVersionInfoSize(filePath string) (uint32, error) {
 		uintptr(unsafe.Pointer(&dummy)),
 	)
 	if size == 0 {
-		return 0, err
+		if err != nil {
+			return 0, fmt.Errorf("文件没有版本信息或获取大小失败: %v", err)
+		}
+		return 0, fmt.Errorf("文件没有版本信息: %s", filePath)
 	}
 	return uint32(size), nil
 }
@@ -64,7 +67,14 @@ func GetFileVersionInfo(filePath string, size uint32) ([]byte, error) {
 		return nil, err
 	}
 
+	// size 为 0 时 &buf[0] 会越界 panic，明确返回 error
+	if size == 0 {
+		return nil, fmt.Errorf("版本信息大小不能为 0: %s", filePath)
+	}
 	buf := make([]byte, size)
+	if len(buf) == 0 {
+		return nil, fmt.Errorf("版本信息缓冲区为空: %s", filePath)
+	}
 	// 调用 GetFileVersionInfoW
 	ret, _, err := procGetFileVersionInfoW.Call(
 		uintptr(unsafe.Pointer(widePath)),
@@ -79,13 +89,17 @@ func GetFileVersionInfo(filePath string, size uint32) ([]byte, error) {
 }
 
 // VerQueryValue 封装 Windows API：查询版本信息中的指定字段
-func VerQueryValue(buf []byte, query string) (uintptr, uint32, error) {
+// 返回 unsafe.Pointer（指向 buf 内部），避免 uintptr->Pointer 的 vet 误用告警。
+func VerQueryValue(buf []byte, query string) (unsafe.Pointer, uint32, error) {
+	if len(buf) == 0 {
+		return nil, 0, fmt.Errorf("版本信息缓冲区为空, 无法查询: %s", query)
+	}
 	wideQuery, err := syscall.UTF16PtrFromString(query)
 	if err != nil {
-		return 0, 0, err
+		return nil, 0, err
 	}
 
-	var valBuf uintptr
+	var valBuf unsafe.Pointer
 	var valLen uint32
 	// 调用 VerQueryValueW
 	ret, _, err := procVerQueryValueW.Call(
@@ -95,16 +109,16 @@ func VerQueryValue(buf []byte, query string) (uintptr, uint32, error) {
 		uintptr(unsafe.Pointer(&valLen)),
 	)
 	if ret == 0 {
-		return 0, 0, err
+		return nil, 0, err
 	}
 	return valBuf, valLen, nil
 }
 
 // GetChromeInfo 从 chrome.exe 获取浏览器核心信息
 func GetChromeInfo(exePath string) (map[string]string, error) {
-	// 1. 验证文件存在
-	if _, err := os.Stat(exePath); os.IsNotExist(err) {
-		return nil, fmt.Errorf("chrome.exe 不存在: %s", exePath)
+	// 1. 验证文件存在（不只判断 IsNotExist，权限/路径过长等错误也直接返回）
+	if _, err := os.Stat(exePath); err != nil {
+		return nil, fmt.Errorf("chrome.exe 不存在或无法访问: %s: %w", exePath, err)
 	}
 
 	// 2. 解析PE文件（可选，仅验证是合法PE文件）
@@ -154,18 +168,18 @@ func parseVersionInfo(buf []byte) map[string]string {
 	for field, desc := range fields {
 		query := fmt.Sprintf(`\StringFileInfo\%s\%s`, langCode, field)
 		valBuf, valLen, err := VerQueryValue(buf, query)
-		if err != nil || valLen == 0 {
+		if err != nil || valLen == 0 || valBuf == nil {
 			continue
 		}
 		// 转换为字符串
-		val := syscall.UTF16ToString((*[1 << 16]uint16)(unsafe.Pointer(valBuf))[:valLen-1])
+		val := syscall.UTF16ToString((*[1 << 16]uint16)(valBuf)[:valLen-1])
 		info[desc] = val
 	}
 
 	// 解析数字格式版本信息
 	valBuf, valLen, err := VerQueryValue(buf, `\`)
-	if err == nil && valLen > 0 {
-		fixedInfo := (*VS_FIXEDFILEINFO)(unsafe.Pointer(valBuf))
+	if err == nil && valLen > 0 && valBuf != nil {
+		fixedInfo := (*VS_FIXEDFILEINFO)(valBuf)
 		// 文件版本（数字格式）
 		fileVer := fmt.Sprintf("%d.%d.%d.%d",
 			(fixedInfo.FileVersionMS>>16)&0xFFFF,

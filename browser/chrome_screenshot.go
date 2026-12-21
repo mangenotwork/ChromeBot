@@ -40,9 +40,9 @@ func CaptureFullPageScreenshot(outputPath string) (*ScreenshotResult, error) {
 	utils.Debugf("页面完整尺寸：宽=%dpx，高=%dpx", result.Width, result.Height)
 
 	// 步骤2：构造 Page.captureScreenshot 请求（关键参数）
-	chromeInstance.NextID++
+	reqID := nextMsgID()
 	screenshotMsg := map[string]interface{}{
-		"id":     chromeInstance.NextID,
+		"id":     reqID,
 		"method": "Page.captureScreenshot",
 		"params": map[string]interface{}{
 			"format":                "png", // 截图格式（png/jpeg/webp）
@@ -76,7 +76,7 @@ func CaptureFullPageScreenshot(outputPath string) (*ScreenshotResult, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				result.Error = "消息队列已关闭"
 				return result, fmt.Errorf("消息队列已关闭")
@@ -84,7 +84,7 @@ func CaptureFullPageScreenshot(outputPath string) (*ScreenshotResult, error) {
 
 			//log.Println("收到截图响应 -> ", respMsg.Content)
 
-			if chromeInstance.NextID == respMsg.ID {
+			if reqID == respMsg.ID {
 				// 检查响应错误
 				errObj, err := gt.JsonFind(respMsg.Content, "/error")
 				if err == nil && errObj != nil {
@@ -132,10 +132,10 @@ func CaptureFullPageScreenshot(outputPath string) (*ScreenshotResult, error) {
 func getPageFullSize() (map[string]interface{}, error) {
 	// 截图前获取尺寸等待500ms
 	time.Sleep(500 * time.Millisecond)
-	chromeInstance.NextID++
+	reqID := nextMsgID()
 	// 执行JS获取页面完整宽高
 	sizeMsg := map[string]interface{}{
-		"id":     chromeInstance.NextID,
+		"id":     reqID,
 		"method": "Runtime.evaluate",
 		"params": map[string]interface{}{
 			"expression": `({
@@ -171,11 +171,11 @@ func getPageFullSize() (map[string]interface{}, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, fmt.Errorf("消息队列关闭")
 			}
-			if chromeInstance.NextID == respMsg.ID {
+			if reqID == respMsg.ID {
 
 				utils.Debug("收到尺寸回复 : ", respMsg.Content)
 
@@ -183,7 +183,12 @@ func getPageFullSize() (map[string]interface{}, error) {
 				if err != nil {
 					return nil, fmt.Errorf("解析页面尺寸失败: %w", err)
 				}
-				return result.(map[string]interface{}), nil
+				sizeMap, ok := result.(map[string]interface{})
+				if !ok {
+					// CDP 响应结构异常时返回错误，而不是 panic
+					return nil, fmt.Errorf("页面尺寸格式异常(%T): %v", result, result)
+				}
+				return sizeMap, nil
 			}
 
 		case <-timer.C:

@@ -63,9 +63,9 @@ func scroll(js string) (*ScrollResult, error) {
 		return &ScrollResult{Success: false}, nil
 	}
 
-	chromeInstance.NextID++
+	reqID := nextMsgID()
 	msg := map[string]interface{}{
-		"id":     chromeInstance.NextID,
+		"id":     reqID,
 		"method": "Runtime.evaluate",
 		"params": map[string]interface{}{
 			"expression":    js,
@@ -88,14 +88,14 @@ func scroll(js string) (*ScrollResult, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, fmt.Errorf("消息队列已关闭")
 			}
 			utils.Debug("收到滚动响应 -> ", respMsg.Content)
 
 			// 匹配当前请求的响应
-			if chromeInstance.NextID == respMsg.ID {
+			if reqID == respMsg.ID {
 
 				resultJson, err := gt.JsonFind(respMsg.Content, "/result/result/value")
 				if err != nil {

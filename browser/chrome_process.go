@@ -40,19 +40,53 @@ type ChromeProcess struct {
 var (
 	chromeInstance *ChromeProcess
 	once           sync.Once
-	mu             sync.RWMutex
-	isInitialized  bool // 标识：是否已完成初始化
+	// mu 保护 chromeInstance / isInitialized / once 的一致性读写，同时串行化
+	// NextID 的分配。注意：持锁期间不得再调用任何会加 mu 的函数（RWMutex 不可重入）。
+	mu            sync.RWMutex
+	isInitialized bool // 标识：是否已完成初始化
+
+	// browserWSMu 串行化 BrowserWSConn 的复用/重建，避免并发重复建连与泄漏。
+	browserWSMu sync.Mutex
 )
+
+// getChromeState 返回 chromeInstance 与 isInitialized 的一致快照。
+func getChromeState() (*ChromeProcess, bool) {
+	mu.RLock()
+	defer mu.RUnlock()
+	return chromeInstance, isInitialized
+}
+
+// setChromeState 在一次加锁内同时更新实例与初始化标记。
+func setChromeState(inst *ChromeProcess, initialized bool) {
+	mu.Lock()
+	chromeInstance = inst
+	isInitialized = initialized
+	mu.Unlock()
+}
+
+// resetChromeState 清空单例（不重置 once，once 的 Do/重置统一由 chrome_init.go
+// 的 onceMu + resetOnce 串行化）。
+func resetChromeState() {
+	mu.Lock()
+	chromeInstance = nil
+	isInitialized = false
+	mu.Unlock()
+}
 
 // GetChromeInstance 获取Chrome
 func GetChromeInstance() *ChromeProcess {
-	//mu.RLock()
-	//defer mu.RUnlock()
-	return chromeInstance
+	inst, _ := getChromeState()
+	return inst
 }
 
+// GetNowTabSession 获取当前 tab 的 session；未初始化时返回空串而不是 panic。
 func GetNowTabSession() string {
-	return chromeInstance.NowTabSession
+	inst, _ := getChromeState()
+	if inst == nil {
+		fmt.Println("[Chrome]未初始化")
+		return ""
+	}
+	return inst.NowTabSession
 }
 
 func getAvailablePort() int {
@@ -119,79 +153,71 @@ func startChromeProcess(chromePath, windowSize, proxy, userPath, device string, 
 // Close 关闭Chrome实例（释放WS连接+杀死进程）
 func Close() error {
 
-	//mu.Lock()
-	//defer mu.Unlock()
-
-	if !isInitialized || chromeInstance == nil {
+	inst, initialized := getChromeState()
+	if !initialized || inst == nil {
 		fmt.Println("[Chrome]未初始化")
 		return nil
 	}
 
-	isRun, _ := isProcessRunning(chromeInstance.PID)
+	isRun, _ := isProcessRunning(inst.PID)
 	if !isRun {
 		fmt.Println("[Chrome]未初始化")
 		return nil
 	}
 
-	chromeInstance.CloseState = true
+	inst.CloseState = true
+	pid := inst.PID
 
 	utils.Debug("关闭WS连接")
-	// 关闭WS连接
+	// 关闭WS连接（非阻塞通知，读协程空闲时不会卡住调用方）
 	go CloseNowTabConn()
-	utils.Debug("c.PID = ", chromeInstance.PID)
+	utils.Debug("c.PID = ", pid)
 
-	if chromeInstance.PID != 0 {
-		if err := SafeKillProcess(chromeInstance.PID); err != nil {
+	if pid != 0 {
+		if err := SafeKillProcess(pid); err != nil {
 			utils.Debug("[ERR]关闭进程错误:", err.Error())
 			return err
 		}
 	}
 
-	fmt.Printf("[Chrome]浏览器进程已关闭 | PID：%d \n", chromeInstance.PID)
+	fmt.Printf("[Chrome]浏览器进程已关闭 | PID：%d \n", pid)
 
-	chromeInstance = nil
-	isInitialized = false
-	once = sync.Once{}
+	resetChromeState()
 	return nil
 }
 
+// SafeKillProcess 关闭指定进程：Windows API 一次 + taskkill 一次（同一个 exec.Cmd
+// 只启动一次并复用其 CombinedOutput），随后轮询等待进程退出。
 func SafeKillProcess(pid int) error {
 	const maxRetries = 3
 
+	// 先尝试 Windows API
+	if err := killProcessByPID(pid); err != nil {
+		utils.Debug("Windows API err : ", err.Error())
+	}
+
+	// 再尝试 taskkill：exec.Cmd 只能启动一次，这里只执行一次并复用输出
+	utils.Debug("exce taskkill")
+	cmd := exec.Command("taskkill", "/F", "/T", "/PID", strconv.Itoa(pid))
+	output, err := cmd.CombinedOutput() // 同时捕获stdout/stderr，只执行一次
+	if err != nil {
+		gbkOutput, decodeErr := gbkToUtf8(output)
+		if decodeErr != nil {
+			// 解码失败则用原始字符串（避免二次错误）
+			gbkOutput = strings.TrimSpace(string(output))
+		}
+		utils.Debugf("taskkill执行失败 | PID：%d | 退出码：%v | 错误详情：%s", pid, err, gbkOutput)
+	}
+
 	for i := 0; i < maxRetries; i++ {
-		// 先尝试 Windows API
-		if err := killProcessByPID(pid); err != nil {
-			utils.Debug("Windows API err : ", err.Error())
-		}
-
-		// 再尝试 taskkill
-		utils.Debug("exce taskkill")
-		cmd := exec.Command("taskkill", "/F", "/T", "/PID", strconv.Itoa(pid))
-		if err := cmd.Run(); err != nil {
-			utils.Debug("taskkill执行失败")
-		}
-
-		output, err := cmd.CombinedOutput() // 同时捕获stdout/stderr
-		if err != nil {
-			gbkOutput, decodeErr := gbkToUtf8(output)
-			if decodeErr != nil {
-				// 解码失败则用原始字符串（避免二次错误）
-				gbkOutput = strings.TrimSpace(string(output))
-			}
-			utils.Debugf("taskkill执行失败 | PID：%d | 退出码：%v | 错误详情：%s", pid, err, gbkOutput)
-		}
-
-		if i < maxRetries-1 {
-			time.Sleep(time.Duration(400*(i+1)) * time.Millisecond)
-		}
-
 		// 检查进程是否已结束
 		isRun, _ := isProcessRunning(pid)
 		utils.Debug("isRun = ", isRun)
-		if isRun {
-			continue
-		} else {
+		if !isRun {
 			return nil
+		}
+		if i < maxRetries-1 {
+			time.Sleep(time.Duration(400*(i+1)) * time.Millisecond)
 		}
 	}
 
@@ -255,10 +281,12 @@ func killProcessByPID(pid int) error {
 	return windows.TerminateProcess(handle, 1)
 }
 
+// GetPID 返回浏览器进程 PID；未初始化或实例为空时返回 0（不 panic）。
 func GetPID() int {
-	if !isInitialized || chromeInstance != nil {
+	inst, initialized := getChromeState()
+	if !initialized || inst == nil {
 		fmt.Println("[Chrome]未初始化")
 		return 0
 	}
-	return chromeInstance.PID
+	return inst.PID
 }

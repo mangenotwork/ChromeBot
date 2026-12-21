@@ -30,8 +30,7 @@ func CDPEmulationClearDeviceMetricsOverride() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -54,7 +53,7 @@ func CDPEmulationClearDeviceMetricsOverride() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -100,8 +99,7 @@ func CDPEmulationClearGeolocationOverride() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -124,7 +122,7 @@ func CDPEmulationClearGeolocationOverride() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -170,8 +168,7 @@ func CDPEmulationClearIdleOverride() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -194,7 +191,7 @@ func CDPEmulationClearIdleOverride() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -250,8 +247,7 @@ func CDPEmulationSetCPUThrottlingRate(rate float64) (string, error) {
 		return "", fmt.Errorf("CPU限制率不能大于100: %f", rate)
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -277,7 +273,7 @@ func CDPEmulationSetCPUThrottlingRate(rate float64) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -808,8 +804,7 @@ func CDPEmulationSetDefaultBackgroundColorOverride(params string) (string, error
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -831,7 +826,7 @@ func CDPEmulationSetDefaultBackgroundColorOverride(params string) (string, error
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -882,8 +877,7 @@ func CDPEmulationSetDeviceMetricsOverride(params string) (string, error) {
 	if chromeInstance.BrowserWSConn == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "Emulation.setDeviceMetricsOverride",
@@ -899,7 +893,7 @@ func CDPEmulationSetDeviceMetricsOverride(params string) (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -948,8 +942,7 @@ func CDPEmulationSetEmulatedMedia(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "Emulation.setEmulatedMedia",
@@ -966,7 +959,7 @@ func CDPEmulationSetEmulatedMedia(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1014,8 +1007,7 @@ func CDPEmulationSetEmulatedOSTextScale(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "Emulation.setEmulatedOSTextScale",
@@ -1035,7 +1027,7 @@ func CDPEmulationSetEmulatedOSTextScale(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1089,8 +1081,7 @@ func CDPEmulationSetEmulatedVisionDeficiency(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "Emulation.setEmulatedVisionDeficiency",
@@ -1112,7 +1103,7 @@ func CDPEmulationSetEmulatedVisionDeficiency(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1168,8 +1159,7 @@ func CDPEmulationSetGeolocationOverride(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1193,7 +1183,7 @@ func CDPEmulationSetGeolocationOverride(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1245,8 +1235,7 @@ func CDPEmulationSetIdleOverride(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "Emulation.setIdleOverride",
@@ -1266,7 +1255,7 @@ func CDPEmulationSetIdleOverride(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1317,8 +1306,7 @@ func CDPEmulationSetScriptExecutionDisabled(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "Emulation.setScriptExecutionDisabled",
@@ -1338,7 +1326,7 @@ func CDPEmulationSetScriptExecutionDisabled(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1397,8 +1385,7 @@ func CDPEmulationSetTimezoneOverride(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	// 构建消息
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -1421,7 +1408,7 @@ func CDPEmulationSetTimezoneOverride(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1473,8 +1460,7 @@ func CDPEmulationSetTouchEmulationEnabled(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "Emulation.setTouchEmulationEnabled",
@@ -1491,7 +1477,7 @@ func CDPEmulationSetTouchEmulationEnabled(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1543,8 +1529,7 @@ func CDPEmulationSetUserAgentOverride(params string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "Emulation.setUserAgentOverride",
@@ -1566,7 +1551,7 @@ func CDPEmulationSetUserAgentOverride(params string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

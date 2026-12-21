@@ -3,6 +3,8 @@ package httpclient
 import (
 	"ChromeBot/utils"
 	"fmt"
+	"strings"
+
 	gt "github.com/mangenotwork/gathertool"
 )
 
@@ -31,6 +33,14 @@ type HttpResult struct {
 }
 
 func (req *HttpReq) Do() *HttpResult {
+	// 空 URL 会让 gathertool 内部 urlStr panic("url is null")，这里提前返回错误。
+	if strings.TrimSpace(req.Url) == "" {
+		return &HttpResult{
+			Code:  0,
+			Error: fmt.Errorf("请求url不能为空"),
+		}
+	}
+
 	arg := make([]interface{}, 0)
 	if req.Header != nil && len(req.Header) > 0 {
 		arg = append(arg, req.Header)
@@ -77,12 +87,21 @@ func (req *HttpReq) Do() *HttpResult {
 			ctx, err = gt.Options(req.Url, arg...)
 
 		case "head":
-			// todo 需要gt支持
-			ctx, err = gt.Get(req.Url, arg...)
+			// gathertool 已提供 HEAD，避免退化为 GET 下载完整响应体。
+			ctx, err = gt.Head(req.Url, arg...)
 
 		case "patch":
-			// todo 需要gt支持
-			ctx, err = gt.Get(req.Url, arg...)
+			// gathertool.Patch 不发送 body，这里用通用 Request 发起带 body 的 PATCH。
+			ctx, err = gt.Request(req.Url, "PATCH", req.Body, req.Ctype, arg...)
+			if err == nil && ctx != nil && ctx.Err != nil {
+				err = ctx.Err
+			}
+
+		default:
+			return &HttpResult{
+				Code:  0,
+				Error: fmt.Errorf("不支持的请求方法: %s", req.Method),
+			}
 
 		}
 	}

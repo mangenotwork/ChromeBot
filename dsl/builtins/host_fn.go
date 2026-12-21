@@ -2,7 +2,6 @@ package builtins
 
 import (
 	"ChromeBot/dsl/interpreter"
-	"bytes"
 	"fmt"
 	"net"
 	"strconv"
@@ -12,6 +11,9 @@ import (
 
 	gt "github.com/mangenotwork/gathertool"
 )
+
+// hostSearchPortWorkers 端口扫描的固定工作协程数，避免为 65536 个端口各创建 goroutine。
+const hostSearchPortWorkers = 256
 
 var hostFn = map[string]interpreter.Function{
 	"NsLookUp":           hostNsLookUp,           // NsLookUp(host) DNS查询方法
@@ -73,44 +75,74 @@ func hostSearchPort(args []interpreter.Value) (interpreter.Value, error) {
 	if !ipOK {
 		return nil, fmt.Errorf("SearchPort(ip)  参数要求是字符串 ")
 	}
-
-	timeOut := 4 * time.Second
-	queue := gt.NewQueue()
-	for i := 0; i < 65536; i++ {
-		buf := &bytes.Buffer{}
-		buf.WriteString(ip)
-		buf.WriteString(":")
-		buf.WriteString(strconv.Itoa(i))
-		_ = queue.Add(&gt.Task{
-			Url: buf.String(),
-		})
+	if ip == "" {
+		return nil, fmt.Errorf("SearchPort(ip)  ip不能为空")
 	}
 
-	var wg sync.WaitGroup
-	for job := 0; job < 65536; job++ {
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
-			for {
-				if queue.IsEmpty() {
-					break
-				}
-				task := queue.Poll()
-				if task == nil {
-					continue
-				}
-				conn, err := net.DialTimeout("tcp", task.Url, timeOut)
-				if err == nil {
-					fmt.Println(task.Url, "开放")
-					_ = conn.Close()
-				}
-			}
-		}(job)
+	openPorts := scanPortRange(ip, 0, 65535, hostSearchPortWorkers)
+	for _, port := range openPorts {
+		fmt.Println(net.JoinHostPort(ip, strconv.Itoa(port)), "开放")
 	}
-	wg.Wait()
 	fmt.Println("端口扫描完成！！！")
 
 	return nil, nil
+}
+
+// scanPortRange 使用固定 worker pool 扫描 [startPort, endPort] 的 TCP 端口，
+// 返回扫描过程中收集到的开放端口。job channel 由独立生产者按序投递，
+// worker 数固定，不会随端口数量增长创建 goroutine；关闭端口（连接被拒绝）会立即返回。
+func scanPortRange(ip string, startPort, endPort, workers int) []int {
+	if startPort < 0 {
+		startPort = 0
+	}
+	if endPort > 65535 {
+		endPort = 65535
+	}
+	if endPort < startPort {
+		return nil
+	}
+	if workers < 1 {
+		workers = 1
+	}
+
+	const dialTimeout = 4 * time.Second
+
+	jobs := make(chan int)
+	results := make(chan int, workers)
+
+	var wg sync.WaitGroup
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for port := range jobs {
+				addr := net.JoinHostPort(ip, strconv.Itoa(port))
+				conn, err := net.DialTimeout("tcp", addr, dialTimeout)
+				if err != nil {
+					continue
+				}
+				_ = conn.Close()
+				results <- port
+			}
+		}()
+	}
+
+	go func() {
+		for port := startPort; port <= endPort; port++ {
+			jobs <- port
+		}
+		close(jobs)
+	}()
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+
+	openPorts := make([]int, 0, workers)
+	for port := range results {
+		openPorts = append(openPorts, port)
+	}
+	return openPorts
 }
 
 func hostWebSiteScanBadLink(args []interpreter.Value) (interpreter.Value, error) {

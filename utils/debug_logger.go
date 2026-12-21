@@ -95,10 +95,15 @@ func SetLogFile(dir, name string, maxDay int) {
 func clearLogFile() {
 	files := getDirFiles(std.dir)
 	now := time.Now()
+	// 保留时长按“天”计算：仅清理超过 storageMaxDay 天的日志。
+	// storageMaxDay<=0 时（正常流程会被 SetLogFile 兜底为 7）清理所有历史日志，保持原语义。
+	keepDuration := time.Duration(std.storageMaxDay) * 24 * time.Hour
+	if keepDuration < 0 {
+		keepDuration = 0
+	}
 	for _, item := range files {
 		modTime := item.ModTime
-		flag := modTime.Add(3600 * 24 * time.Duration(std.storageMaxDay-1)).Before(now)
-		if flag {
+		if now.Sub(modTime) > keepDuration {
 			_ = os.Remove(std.dir + item.Name)
 		}
 	}

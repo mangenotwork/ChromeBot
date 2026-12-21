@@ -102,6 +102,13 @@ func (p *Parser) ParseProgram() *ast.Program {
 	}
 
 	for !p.curTokenIs(lexer.TokenEOF) {
+		// 空语句：语句位置上的单独分号直接跳过。
+		// 修复“块语句结束后紧跟分号”时反复在同一 token 上报错的问题。
+		if p.curTokenIs(lexer.TokenSemicolon) {
+			p.nextToken()
+			continue
+		}
+
 		stmt := p.parseStatement()
 		if stmt != nil {
 			program.Statements = append(program.Statements, stmt)
@@ -711,12 +718,27 @@ func (p *Parser) parseBlockStatement() *ast.BlockStmt {
 	p.expect(lexer.TokenLBrace, "代码块开始") // 跳过 {
 
 	for !p.curTokenIs(lexer.TokenRBrace) && !p.curTokenIs(lexer.TokenEOF) {
+		// 空语句：跳过块内单独的分号。
+		// recoverFromError 会把分号视为语句边界原地返回，若不在循环开头消费分号，
+		// “块语句/语句结束后紧跟分号”的输入会在此处无限循环。
+		if p.curTokenIs(lexer.TokenSemicolon) {
+			p.nextToken()
+			continue
+		}
+
+		before := p.curTok
 		stmt := p.parseStatement()
 		if stmt != nil {
 			block.Stmts = append(block.Stmts, stmt)
 		} else {
 			// 解析失败，尝试恢复
 			p.recoverFromError()
+		}
+
+		// 防御性推进：解析失败且当前 token 未前进时强制消费一个 token，保证循环一定收敛
+		if p.curTok == before {
+			p.addError("代码块中的语句无法解析，跳过: %s", p.curTok.Type)
+			p.nextToken()
 		}
 	}
 
@@ -1265,13 +1287,29 @@ func (p *Parser) parsePostfix(expr ast.Expression) ast.Expression {
 	for {
 		switch p.curTok.Type {
 		case lexer.TokenLParen:
-			// 函数调用
-			expr = p.parseCall(expr)
+			// 函数调用：被调用者必须是标识符（或已解析出的调用）。
+			// 字面量/表达式后紧跟 '('（如 5()、f()()）无法构成调用，必须报错并
+			// 消费当前 '('；否则 parseCall 返回 nil 且 token 不前进，此处会无限循环。
+			ident, ok := expr.(*ast.Identifier)
+			if !ok {
+				p.addError("函数调用必须是标识符，得到: %T", expr)
+				p.nextToken() // 消费 '('，保证解析推进
+				return nil
+			}
+
+			call := p.parseCall(ident)
+			if call == nil {
+				return nil
+			}
+			expr = call
 			utils.Debugf("parsePostfix: 解析调用后，expr=%T(%v)", expr, expr)
 
 		case lexer.TokenLBracket:
 			// 下标表达式
 			expr = p.parseIndex(expr)
+			if expr == nil {
+				return nil
+			}
 
 		case lexer.TokenDot:
 			// 检查是否是数字字面量的一部分
@@ -1292,6 +1330,9 @@ func (p *Parser) parsePostfix(expr ast.Expression) ast.Expression {
 		case lexer.TokenInc, lexer.TokenDec:
 			// 自增自减表达式
 			expr = p.parsePostfixExpr(expr)
+			if expr == nil {
+				return nil
+			}
 		default:
 			utils.Debugf("parsePostfix: 返回表达式: %T(%v)", expr, expr)
 			return expr

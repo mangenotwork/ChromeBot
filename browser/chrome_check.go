@@ -23,9 +23,9 @@ func Check(xPath string) (bool, error) {
 	xPath = "\"" + strings.ReplaceAll(xPath, "\"", "\\\"") + "\""
 	js := strings.ReplaceAll(chromeCheckJS, "__XPATH__", xPath)
 
-	chromeInstance.NextID++
+	reqID := nextMsgID()
 	msg := map[string]interface{}{
-		"id":     chromeInstance.NextID,
+		"id":     reqID,
 		"method": "Runtime.evaluate",
 		"params": map[string]interface{}{
 			"expression":    js,
@@ -48,13 +48,13 @@ func Check(xPath string) (bool, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				log.Println("消息队列已关闭")
 				return false, fmt.Errorf("消息队列已关闭")
 			}
 			utils.Debug("收到的消息 -> ", respMsg.Content)
-			if chromeInstance.NextID == respMsg.ID {
+			if reqID == respMsg.ID {
 				resultValue, err := gt.JsonFind(respMsg.Content, "/result/result/value")
 				if err != nil {
 					log.Println(err)

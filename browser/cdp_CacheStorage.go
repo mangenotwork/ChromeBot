@@ -28,8 +28,7 @@ func CDPCacheStorageDeleteCache(cacheID string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建带参数的请求消息
 	message := fmt.Sprintf(`{
@@ -55,7 +54,7 @@ func CDPCacheStorageDeleteCache(cacheID string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -184,8 +183,7 @@ func CDPCacheStorageDeleteEntry(cacheID, request string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建带参数的请求消息
 	message := fmt.Sprintf(`{
@@ -212,7 +210,7 @@ func CDPCacheStorageDeleteEntry(cacheID, request string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -340,8 +338,7 @@ func CDPCacheStorageRequestCachedResponse(cacheID, request string) (string, erro
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建带参数的请求消息
 	message := fmt.Sprintf(`{
@@ -368,7 +365,7 @@ func CDPCacheStorageRequestCachedResponse(cacheID, request string) (string, erro
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -535,8 +532,7 @@ func CDPCacheStorageRequestCacheNames() (struct {
 		}{}, fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建请求消息
 	message := fmt.Sprintf(`{
@@ -561,7 +557,7 @@ func CDPCacheStorageRequestCacheNames() (struct {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return struct {
 					CacheIds []string `json:"cacheIds"`
@@ -708,8 +704,7 @@ func CDPCacheStorageRequestEntries(cacheID string, skipCount, pageSize int, path
 		return RequestEntriesResult{}, fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建请求参数
 	params := map[string]interface{}{
@@ -750,7 +745,7 @@ func CDPCacheStorageRequestEntries(cacheID string, skipCount, pageSize int, path
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return RequestEntriesResult{}, fmt.Errorf("消息队列已关闭")
 			}

@@ -1,0 +1,26 @@
+mode: count
+ChromeBot/internal/httpclient/rest.go:33.38,35.46 2 0
+ChromeBot/internal/httpclient/rest.go:35.46,37.3 1 0
+ChromeBot/internal/httpclient/rest.go:38.2,38.46 1 0
+ChromeBot/internal/httpclient/rest.go:38.46,40.3 1 0
+ChromeBot/internal/httpclient/rest.go:41.2,41.21 1 0
+ChromeBot/internal/httpclient/rest.go:41.21,43.3 1 0
+ChromeBot/internal/httpclient/rest.go:44.2,44.24 1 0
+ChromeBot/internal/httpclient/rest.go:44.24,46.3 1 0
+ChromeBot/internal/httpclient/rest.go:48.2,51.20 3 0
+ChromeBot/internal/httpclient/rest.go:51.20,55.16 3 0
+ChromeBot/internal/httpclient/rest.go:55.16,57.4 1 0
+ChromeBot/internal/httpclient/rest.go:58.3,59.18 2 0
+ChromeBot/internal/httpclient/rest.go:61.8,63.21 1 0
+ChromeBot/internal/httpclient/rest.go:64.14,65.38 1 0
+ChromeBot/internal/httpclient/rest.go:67.15,68.60 1 0
+ChromeBot/internal/httpclient/rest.go:70.14,71.59 1 0
+ChromeBot/internal/httpclient/rest.go:73.17,74.41 1 0
+ChromeBot/internal/httpclient/rest.go:76.18,77.42 1 0
+ChromeBot/internal/httpclient/rest.go:79.15,81.38 1 0
+ChromeBot/internal/httpclient/rest.go:83.16,85.38 1 0
+ChromeBot/internal/httpclient/rest.go:90.2,90.16 1 0
+ChromeBot/internal/httpclient/rest.go:90.16,96.3 2 0
+ChromeBot/internal/httpclient/rest.go:97.2,97.16 1 0
+ChromeBot/internal/httpclient/rest.go:97.16,106.3 3 0
+ChromeBot/internal/httpclient/rest.go:108.2,111.3 1 0

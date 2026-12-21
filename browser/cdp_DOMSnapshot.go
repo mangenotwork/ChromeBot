@@ -44,8 +44,7 @@ func CDPDOMSnapshotCaptureSnapshot(options ...DOMSnapshotOption) (string, error)
 		option(config)
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建参数对象
 	params := map[string]interface{}{
@@ -88,7 +87,7 @@ func CDPDOMSnapshotCaptureSnapshot(options ...DOMSnapshotOption) (string, error)
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1039,8 +1038,7 @@ func CDPDOMSnapshotDisable() (string, error) {
 	if chromeInstance.NowTabWSConn == nil {
 		return "", fmt.Errorf("NowTabWSConn 未连接，无法调用 DOMSnapshot.disable")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "DOMSnapshot.disable"
@@ -1058,7 +1056,7 @@ func CDPDOMSnapshotDisable() (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1081,8 +1079,7 @@ func CDPDOMSnapshotEnable() (string, error) {
 	if chromeInstance.NowTabWSConn == nil {
 		return "", fmt.Errorf("NowTabWSConn 未连接，无法调用 DOMSnapshot.enable")
 	}
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "DOMSnapshot.enable"
@@ -1100,7 +1097,7 @@ func CDPDOMSnapshotEnable() (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

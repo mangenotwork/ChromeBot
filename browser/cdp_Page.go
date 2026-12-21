@@ -62,8 +62,7 @@ func CDPPageAddScriptToEvaluateOnNewDocument(source string) (string, string, err
 		return "", "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -89,7 +88,7 @@ func CDPPageAddScriptToEvaluateOnNewDocument(source string) (string, string, err
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", "", fmt.Errorf("消息队列已关闭")
 			}
@@ -200,8 +199,7 @@ func CDPPageBringToFront() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -224,7 +222,7 @@ func CDPPageBringToFront() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -313,8 +311,7 @@ func CDPPageCaptureScreenshot(format string, quality int) (string, string, error
 		return "", "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -341,7 +338,7 @@ func CDPPageCaptureScreenshot(format string, quality int) (string, string, error
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", "", fmt.Errorf("消息队列已关闭")
 			}
@@ -469,8 +466,7 @@ func CDPPageClose() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -493,7 +489,7 @@ func CDPPageClose() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -598,8 +594,7 @@ func CDPPageCreateIsolatedWorld(frameId string, worldName string, grantUniveralA
 		return "", "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建参数（frameId 可选，为空则不传递）
 	var params string
@@ -633,7 +628,7 @@ func CDPPageCreateIsolatedWorld(frameId string, worldName string, grantUniveralA
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", "", fmt.Errorf("消息队列已关闭")
 			}
@@ -731,8 +726,7 @@ func CDPPageDisable() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -755,7 +749,7 @@ func CDPPageDisable() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -853,8 +847,7 @@ func CDPPageEnable() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -877,7 +870,7 @@ func CDPPageEnable() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -983,8 +976,7 @@ func CDPPageGetAppManifest(manifestId string) (url, data string, errors []AppMan
 		return "", "", nil, fmt.Errorf("WebSocket 未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建请求（带可选 manifestId）
 	var params string
@@ -1011,7 +1003,7 @@ func CDPPageGetAppManifest(manifestId string) (url, data string, errors []AppMan
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", "", nil, fmt.Errorf("消息队列关闭")
 			}
@@ -1153,8 +1145,7 @@ func CDPPageGetFrameTree() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1177,7 +1168,7 @@ func CDPPageGetFrameTree() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1317,8 +1308,7 @@ func CDPPageGetLayoutMetrics() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1341,7 +1331,7 @@ func CDPPageGetLayoutMetrics() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1467,8 +1457,7 @@ func CDPPageGetNavigationHistory() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1491,7 +1480,7 @@ func CDPPageGetNavigationHistory() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1635,8 +1624,7 @@ func CDPPageHandleJavaScriptDialog(accept bool, promptText string) (string, erro
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建参数
 	var params string
@@ -1672,7 +1660,7 @@ func CDPPageHandleJavaScriptDialog(accept bool, promptText string) (string, erro
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1765,8 +1753,7 @@ func CDPPageNavigate(url string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1792,7 +1779,7 @@ func CDPPageNavigate(url string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1860,8 +1847,7 @@ func ExampleNavigateWithReferrer() {
 
 	// 扩展用法：如需带 referrer，可扩展参数
 	// 这里使用完整参数格式演示
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	msg := fmt.Sprintf(`{
 		"id": %d,
 		"method": "Page.navigate",
@@ -1900,8 +1886,7 @@ func CDPPageNavigateToHistoryEntry(entryId int64) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1927,7 +1912,7 @@ func CDPPageNavigateToHistoryEntry(entryId int64) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2065,8 +2050,7 @@ func CDPPagePrintToPDF(landscape bool, printBackground bool, paperWidth float64,
 		return "", "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2095,7 +2079,7 @@ func CDPPagePrintToPDF(landscape bool, printBackground bool, paperWidth float64,
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2214,8 +2198,7 @@ func CDPPageReload(ignoreCache bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2241,7 +2224,7 @@ func CDPPageReload(ignoreCache bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2355,8 +2338,7 @@ func CDPPageRemoveScriptToEvaluateOnNewDocument(identifier string) (string, erro
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2382,7 +2364,7 @@ func CDPPageRemoveScriptToEvaluateOnNewDocument(identifier string) (string, erro
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2479,8 +2461,7 @@ func CDPPageResetNavigationHistory() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建命令（无参数）
 	message := fmt.Sprintf(`{
@@ -2502,7 +2483,7 @@ func CDPPageResetNavigationHistory() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2600,8 +2581,7 @@ func CDPPageSetBypassCSP(bypass bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2627,7 +2607,7 @@ func CDPPageSetBypassCSP(bypass bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2724,8 +2704,7 @@ func CDPPageSetDocumentContent(frameId string, html string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建参数
 	var params string
@@ -2759,7 +2738,7 @@ func CDPPageSetDocumentContent(frameId string, html string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2876,8 +2855,7 @@ func CDPPageSetInterceptFileChooserDialog(enabled bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2903,7 +2881,7 @@ func CDPPageSetInterceptFileChooserDialog(enabled bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -2995,8 +2973,7 @@ func CDPPageSetLifecycleEventsEnabled(enabled bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -3019,7 +2996,7 @@ func CDPPageSetLifecycleEventsEnabled(enabled bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3110,8 +3087,7 @@ func CDPPageStopLoading() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建命令（无参数）
 	message := fmt.Sprintf(`{
@@ -3134,7 +3110,7 @@ func CDPPageStopLoading() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3228,8 +3204,7 @@ func CDPPageAddCompilationCache(url string, cacheData []byte) (string, error) {
 		return "", fmt.Errorf("WebSocket 未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// data 必须是 Base64 字符串
 	dataBase64 := base64.StdEncoding.EncodeToString(cacheData)
@@ -3257,7 +3232,7 @@ func CDPPageAddCompilationCache(url string, cacheData []byte) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列关闭")
 			}
@@ -3283,8 +3258,7 @@ func CDPPageAddCompilationCache(url string, cacheData []byte) (string, error) {
 // 主动生成指定脚本的编译缓存（用于获取 data）
 func CDPPageProduceCompilationCache(scripts []CompilationCacheParams) (string, error) {
 	// 结构同官方：scripts 数组，每个含 url
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	scriptJson, _ := json.Marshal(scripts)
 	msg := fmt.Sprintf(`{
 		"id": %d,
@@ -3338,8 +3312,7 @@ func CDPPageCaptureSnapshot(format string) (string, error) {
 		return "", fmt.Errorf("WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建参数（默认mhtml）
 	params := "{}"
@@ -3369,7 +3342,7 @@ func CDPPageCaptureSnapshot(format string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列关闭")
 			}
@@ -3447,8 +3420,7 @@ func CDPPageClearCompilationCache() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息（无参数）
 	message := fmt.Sprintf(`{
@@ -3471,7 +3443,7 @@ func CDPPageClearCompilationCache() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3553,8 +3525,7 @@ func CDPPageCrash() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建命令（无参数）
 	message := fmt.Sprintf(`{
@@ -3577,7 +3548,7 @@ func CDPPageCrash() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列关闭（页面已崩溃）")
 			}
@@ -3643,8 +3614,7 @@ func CDPPageGenerateTestReport(message string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建命令
 	messageBody := fmt.Sprintf(`{
@@ -3670,7 +3640,7 @@ func CDPPageGenerateTestReport(message string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3722,8 +3692,7 @@ func CDPPageGetAdScriptAncestry(frameId string) (*AdScriptAncestry, string, erro
 		return nil, "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建命令
 	message := fmt.Sprintf(`{
@@ -3749,7 +3718,7 @@ func CDPPageGetAdScriptAncestry(frameId string) (*AdScriptAncestry, string, erro
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3829,8 +3798,7 @@ func CDPPageGetAnnotatedPageContent() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -3850,7 +3818,7 @@ func CDPPageGetAnnotatedPageContent() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列关闭")
 			}
@@ -3907,8 +3875,7 @@ func CDPPageGetAppId() (string, error) {
 		return "", fmt.Errorf("浏览器 WebSocket 未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -3928,7 +3895,7 @@ func CDPPageGetAppId() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -3986,8 +3953,7 @@ func CDPPageGetInstallabilityErrors() ([]InstallabilityError, error) {
 		return nil, fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -4005,7 +3971,7 @@ func CDPPageGetInstallabilityErrors() ([]InstallabilityError, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, fmt.Errorf("消息队列关闭")
 			}
@@ -4081,8 +4047,7 @@ func CDPPageGetOriginTrials() ([]OriginTrial, error) {
 		return nil, fmt.Errorf("浏览器 WebSocket 未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	msg := fmt.Sprintf(`{
 		"id": %d,
@@ -4100,7 +4065,7 @@ func CDPPageGetOriginTrials() ([]OriginTrial, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, fmt.Errorf("消息队列已关闭")
 			}
@@ -4148,8 +4113,7 @@ func CDPPageGetPermissionsPolicyState(frameID string) ([]PermissionsPolicyFeatur
 		return nil, fmt.Errorf("浏览器 WebSocket 未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 可选参数 frameId：指定 frame，不填则为当前主 frame
 	var params string
@@ -4174,7 +4138,7 @@ func CDPPageGetPermissionsPolicyState(frameID string) ([]PermissionsPolicyFeatur
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, fmt.Errorf("消息队列已关闭")
 			}
@@ -4259,8 +4223,7 @@ func CDPPageGetResourceContent(frameId, url string) (content string, base64 bool
 		return "", false, fmt.Errorf("浏览器 WebSocket 未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建参数
 	params := map[string]interface{}{
@@ -4290,7 +4253,7 @@ func CDPPageGetResourceContent(frameId, url string) (content string, base64 bool
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", false, fmt.Errorf("消息队列关闭")
 			}
@@ -4363,8 +4326,7 @@ func CDPPageGetResourceTree() (*ResourceTree, error) {
 		return nil, fmt.Errorf("浏览器 WebSocket 未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	msg := fmt.Sprintf(`{
 		"id": %d,
@@ -4382,7 +4344,7 @@ func CDPPageGetResourceTree() (*ResourceTree, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, fmt.Errorf("消息队列已关闭")
 			}
@@ -4474,8 +4436,7 @@ func CDPPageProduceCompilationCache(scripts []ProduceCompilationCacheScript) (st
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建参数
 	scriptBytes, _ := json.Marshal(scripts)
@@ -4502,7 +4463,7 @@ func CDPPageProduceCompilationCache(scripts []ProduceCompilationCacheScript) (st
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -4564,8 +4525,7 @@ func CDPPageScreencastFrameAck(frameNumber int) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -4588,7 +4548,7 @@ func CDPPageScreencastFrameAck(frameNumber int) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -4652,8 +4612,7 @@ func CDPPageSearchInResource(frameId, url, query string, caseSensitive, isRegex 
 		return nil, fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建参数
 	params := map[string]interface{}{
@@ -4688,7 +4647,7 @@ func CDPPageSearchInResource(frameId, url, query string, caseSensitive, isRegex 
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, fmt.Errorf("消息队列已关闭")
 			}
@@ -4753,8 +4712,7 @@ func CDPPageSetAdBlockingEnabled(enabled bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -4777,7 +4735,7 @@ func CDPPageSetAdBlockingEnabled(enabled bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -4828,8 +4786,7 @@ func CDPPageSetFontFamilies(fonts FontFamilies) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	paramBytes, _ := json.Marshal(fonts)
 	message := fmt.Sprintf(`{
@@ -4851,7 +4808,7 @@ func CDPPageSetFontFamilies(fonts FontFamilies) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -4918,8 +4875,7 @@ func CDPPageSetFontSizes(fontSizes FontSizes) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	paramBytes, _ := json.Marshal(fontSizes)
 	message := fmt.Sprintf(`{
@@ -4941,7 +4897,7 @@ func CDPPageSetFontSizes(fontSizes FontSizes) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -5002,8 +4958,7 @@ func CDPPageSetPrerenderingAllowed(allowed bool) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -5026,7 +4981,7 @@ func CDPPageSetPrerenderingAllowed(allowed bool) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -5087,8 +5042,7 @@ func CDPPageSetRPHRegistrationMode(mode RPHRegistrationMode) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -5111,7 +5065,7 @@ func CDPPageSetRPHRegistrationMode(mode RPHRegistrationMode) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -5175,8 +5129,7 @@ func CDPPageSetSPCTransactionMode(mode SPCTransactionMode) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -5199,7 +5152,7 @@ func CDPPageSetSPCTransactionMode(mode SPCTransactionMode) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -5266,8 +5219,7 @@ func CDPPageSetWebLifecycleState(state WebLifecycleState) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -5290,7 +5242,7 @@ func CDPPageSetWebLifecycleState(state WebLifecycleState) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -5350,8 +5302,7 @@ func CDPPageStartScreencast(format string, quality int, maxWidth, maxHeight int)
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	params := map[string]interface{}{
 		"format":    format,
@@ -5380,7 +5331,7 @@ func CDPPageStartScreencast(format string, quality int, maxWidth, maxHeight int)
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -5430,8 +5381,7 @@ func CDPPageStopScreencast() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -5451,7 +5401,7 @@ func CDPPageStopScreencast() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -5500,8 +5450,7 @@ func CDPPageWaitForDebugger() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -5521,7 +5470,7 @@ func CDPPageWaitForDebugger() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

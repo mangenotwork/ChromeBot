@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>httpclient: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">ChromeBot/internal/httpclient/rest.go (97.4%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package httpclient
+
+import (
+        "ChromeBot/utils"
+        "fmt"
+        "strings"
+
+        gt "github.com/mangenotwork/gathertool"
+)
+
+// http 的相关操作
+
+type HttpReq struct {
+        Method  string
+        Url     string
+        Body    []byte
+        Header  gt.Header
+        Ctype   string
+        Cookie  gt.Cookie
+        Timeout gt.ReqTimeOut
+        Proxy   gt.ProxyUrl
+        Stress  int
+        Save    string
+}
+
+type HttpResult struct {
+        Code    int
+        Body    []byte
+        Header  string
+        Cookie  string
+        ReqTime string // 请求的时间
+        Error   error
+}
+
+func (req *HttpReq) Do() *HttpResult <span class="cov8" title="1">{
+        // 空 URL 会让 gathertool 内部 urlStr panic("url is null")，这里提前返回错误。
+        if strings.TrimSpace(req.Url) == "" </span><span class="cov8" title="1">{
+                return &amp;HttpResult{
+                        Code:  0,
+                        Error: fmt.Errorf("请求url不能为空"),
+                }
+        }</span>
+
+        <span class="cov8" title="1">arg := make([]interface{}, 0)
+        if req.Header != nil &amp;&amp; len(req.Header) &gt; 0 </span><span class="cov8" title="1">{
+                arg = append(arg, req.Header)
+        }</span>
+        <span class="cov8" title="1">if req.Cookie != nil &amp;&amp; len(req.Cookie) &gt; 0 </span><span class="cov8" title="1">{
+                arg = append(arg, req.Cookie)
+        }</span>
+        <span class="cov8" title="1">if req.Timeout &gt; 0 </span><span class="cov8" title="1">{
+                arg = append(arg, req.Timeout)
+        }</span>
+        <span class="cov8" title="1">if len(req.Proxy) &gt; 0 </span><span class="cov8" title="1">{
+                arg = append(arg, req.Proxy)
+        }</span>
+
+        <span class="cov8" title="1">var ctx *gt.Context
+        var err error
+
+        if req.Stress &gt; 0 </span><span class="cov8" title="1">{
+                // 并发请求
+                sum := int64(req.Stress)
+                total := sum / 2
+                if total &lt; 1 </span><span class="cov8" title="1">{
+                        total = 1
+                }</span>
+                <span class="cov8" title="1">stressObj := gt.NewTestUrl(req.Url, req.Method, sum, int(total))
+                stressObj.Run()</span>
+
+        } else<span class="cov8" title="1"> {
+
+                switch req.Method </span>{
+                case "get":<span class="cov8" title="1">
+                        ctx, err = gt.Get(req.Url, arg...)</span>
+
+                case "post":<span class="cov8" title="1">
+                        ctx, err = gt.Post(req.Url, req.Body, req.Ctype, arg...)</span>
+
+                case "put":<span class="cov8" title="1">
+                        ctx, err = gt.Put(req.Url, req.Body, req.Ctype, arg...)</span>
+
+                case "delete":<span class="cov8" title="1">
+                        ctx, err = gt.Delete(req.Url, arg...)</span>
+
+                case "options":<span class="cov8" title="1">
+                        ctx, err = gt.Options(req.Url, arg...)</span>
+
+                case "head":<span class="cov8" title="1">
+                        // gathertool 已提供 HEAD，避免退化为 GET 下载完整响应体。
+                        ctx, err = gt.Head(req.Url, arg...)</span>
+
+                case "patch":<span class="cov8" title="1">
+                        // gathertool.Patch 不发送 body，这里用通用 Request 发起带 body 的 PATCH。
+                        ctx, err = gt.Request(req.Url, "PATCH", req.Body, req.Ctype, arg...)
+                        if err == nil &amp;&amp; ctx != nil &amp;&amp; ctx.Err != nil </span><span class="cov0" title="0">{
+                                err = ctx.Err
+                        }</span>
+
+                default:<span class="cov8" title="1">
+                        return &amp;HttpResult{
+                                Code:  0,
+                                Error: fmt.Errorf("不支持的请求方法: %s", req.Method),
+                        }</span>
+
+                }
+        }
+
+        <span class="cov8" title="1">if err != nil </span><span class="cov8" title="1">{
+                utils.Debug("[ERROR]请求失败err = ", err)
+                return &amp;HttpResult{
+                        Code:  0, // 0为错误
+                        Error: err,
+                }
+        }</span>
+        <span class="cov8" title="1">if ctx != nil </span><span class="cov8" title="1">{
+                utils.Debug("返回code ", ctx.StateCode)
+                utils.Debug("返回body ", string(ctx.RespBody))
+                return &amp;HttpResult{
+                        Code:    ctx.StateCode,
+                        Body:    ctx.RespBody,
+                        ReqTime: ctx.Ms.String(),
+                        Header:  gt.Any2String(ctx.Resp.Header),
+                }
+        }</span>
+
+        <span class="cov8" title="1">return &amp;HttpResult{
+                Code:  0, // 0为错误
+                Error: fmt.Errorf("没有请求成功"),
+        }</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

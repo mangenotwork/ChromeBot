@@ -22,9 +22,9 @@ func Click(xPath string) error {
 	xPath = "'" + strings.ReplaceAll(xPath, "\"", "\\\"") + "'"
 	js := strings.ReplaceAll(chromeClickJS, "__XPATH__", xPath)
 
-	chromeInstance.NextID++
+	reqID := nextMsgID()
 	msg := map[string]interface{}{
-		"id":     chromeInstance.NextID,
+		"id":     reqID,
 		"method": "Runtime.evaluate",
 		"params": map[string]interface{}{
 			"expression":    js,
@@ -47,13 +47,13 @@ func Click(xPath string) error {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				log.Println("消息队列已关闭")
 				return fmt.Errorf("消息队列已关闭")
 			}
 			utils.Debug("收到的消息 -> ", utils.UnescapeUnicode(respMsg.Content))
-			if chromeInstance.NextID == respMsg.ID {
+			if reqID == respMsg.ID {
 
 				resultValue, err := gt.JsonFind(respMsg.Content, "result/result/subtype")
 				if err != nil {

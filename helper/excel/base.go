@@ -169,11 +169,16 @@ func ReadExcelToMapRowHead(path, sheetName string, rowHead int) ([]map[string]st
 	if len(rows) == 0 {
 		return nil, fmt.Errorf("工作表无数据")
 	}
-	if rowHead < 0 {
-		rowHead = 0
+	// 参数校验：rowHead 从 1 开始，0/负数会导致 rows[rowHead-1] 负下标 panic。
+	if rowHead < 1 {
+		return nil, fmt.Errorf("rowHead 必须 >= 1，实际为 %d", rowHead)
 	}
 	if rowHead > len(rows) {
+		// 越界钳制到数据最后一行；单行工作表钳制后无表头行，返回错误而不是 panic。
 		rowHead = len(rows) - 1
+		if rowHead < 1 {
+			return nil, fmt.Errorf("工作表只有 %d 行，无法取表头行", len(rows))
+		}
 	}
 
 	headers := rows[rowHead-1]

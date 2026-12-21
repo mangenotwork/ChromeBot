@@ -13,44 +13,48 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func ReadJsonToConf(path, as string) {
-	absPath, _ := utils.GetAbsolutePath(path)
+// ReadJsonToConf 读取并解析 JSON 配置文件，写入全局常量 as。
+// 读取/解析失败时返回 error，由调用方决定如何展示与退出，库函数不再终止进程。
+func ReadJsonToConf(path, as string) error {
+	absPath, err := utils.GetAbsolutePath(path)
+	if err != nil {
+		return fmt.Errorf("读取%s文件失败：%w", path, err)
+	}
 	jsonFile, err := os.ReadFile(absPath)
 	if err != nil {
-		fmt.Printf("[Err]读取%s文件失败：%v \n", absPath, err)
-		os.Exit(0)
+		return fmt.Errorf("读取%s文件失败：%w", absPath, err)
 	}
 	var tempMap map[string]interface{}
-	err = json.Unmarshal(jsonFile, &tempMap)
-	if err != nil {
-		fmt.Printf("解析JOSN失败：%v \n", err)
-		os.Exit(0)
+	if err = json.Unmarshal(jsonFile, &tempMap); err != nil {
+		return fmt.Errorf("解析JSON失败(%s)：%w", absPath, err)
 	}
 	customMap := convertToDictType(tempMap)
 
 	if _, ok := interpreter.Const.Load(as); ok {
 		fmt.Printf("[Wring] 全局常量%s已被定义. \n", as)
-		return
+		return nil
 	}
 
 	interpreter.Const.Store(as, customMap)
-
+	return nil
 }
 
-func ReadYamlToConf(path, as string) {
+// ReadYamlToConf 读取并解析 YAML 配置文件，写入全局常量 as。
+// 读取/解析失败时返回 error，不再 os.Exit。
+func ReadYamlToConf(path, as string) error {
 	fmt.Println("ReadYamlToConf ....", path, as)
-	absPath, _ := utils.GetAbsolutePath(path)
+	absPath, err := utils.GetAbsolutePath(path)
+	if err != nil {
+		return fmt.Errorf("读取%s文件失败：%w", path, err)
+	}
 	yamlFile, err := os.ReadFile(absPath)
 	if err != nil {
-		fmt.Printf("[Err]读取%s文件失败：%v \n", absPath, err)
-		os.Exit(0)
+		return fmt.Errorf("读取%s文件失败：%w", absPath, err)
 	}
 
 	var tempMap map[string]interface{}
-	err = yaml.Unmarshal(yamlFile, &tempMap)
-	if err != nil {
-		fmt.Printf("解析YAML失败：%v \n", err)
-		os.Exit(0)
+	if err = yaml.Unmarshal(yamlFile, &tempMap); err != nil {
+		return fmt.Errorf("解析YAML失败(%s)：%w", absPath, err)
 	}
 
 	customMap := convertToDictType(tempMap)
@@ -58,20 +62,24 @@ func ReadYamlToConf(path, as string) {
 
 	if _, ok := interpreter.Const.Load(as); ok {
 		fmt.Printf("[Wring] 全局常量%s已被定义. \n", as)
-		return
+		return nil
 	}
 
 	interpreter.Const.Store(as, customMap)
-
+	return nil
 }
 
-func ReadINIToConf(path, as string) {
+// ReadINIToConf 读取并解析 INI 配置文件，写入全局常量 as。
+// 读取/解析失败时返回 error，不再 os.Exit。
+func ReadINIToConf(path, as string) error {
 	fmt.Println("ReadINIToConf ....", path, as)
-	absPath, _ := utils.GetAbsolutePath(path)
+	absPath, err := utils.GetAbsolutePath(path)
+	if err != nil {
+		return fmt.Errorf("读取%s文件失败：%w", path, err)
+	}
 	cfg, err := ini.Load(absPath)
 	if err != nil {
-		fmt.Printf("[Err]读取%s文件失败：%v \n", absPath, err)
-		os.Exit(0)
+		return fmt.Errorf("读取%s文件失败：%w", absPath, err)
 	}
 
 	tempMap := make(map[string]interface{})
@@ -102,10 +110,11 @@ func ReadINIToConf(path, as string) {
 
 	if _, ok := interpreter.Const.Load(as); ok {
 		fmt.Printf("[Wring] 全局常量%s已被定义. \n", as)
-		return
+		return nil
 	}
 
 	interpreter.Const.Store(as, customMap)
+	return nil
 }
 
 func convertToDictType(data interface{}) interpreter.Value {

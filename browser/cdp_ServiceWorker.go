@@ -31,8 +31,7 @@ func CDPServiceWorkerDeliverPushMessage(versionId string, data string, timeToLiv
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求参数
 	params := fmt.Sprintf(`"versionId": "%s", "data": "%s", "timeToLive": %d`, versionId, data, timeToLive)
@@ -58,7 +57,7 @@ func CDPServiceWorkerDeliverPushMessage(versionId string, data string, timeToLiv
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -143,8 +142,7 @@ func CDPServiceWorkerDisable() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -167,7 +165,7 @@ func CDPServiceWorkerDisable() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -243,8 +241,7 @@ func CDPServiceWorkerDispatchPeriodicSyncEvent(origin string, registrationId str
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求参数
 	params := fmt.Sprintf(`"origin": "%s", "registrationId": "%s", "tag": "%s"`, origin, registrationId, tag)
@@ -270,7 +267,7 @@ func CDPServiceWorkerDispatchPeriodicSyncEvent(origin string, registrationId str
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -358,8 +355,7 @@ func CDPServiceWorkerDispatchSyncEvent(origin string, registrationId string, tag
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求参数
 	params := fmt.Sprintf(`"origin": "%s", "registrationId": "%s", "tag": "%s"`, origin, registrationId, tag)
@@ -385,7 +381,7 @@ func CDPServiceWorkerDispatchSyncEvent(origin string, registrationId string, tag
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -466,8 +462,7 @@ func CDPServiceWorkerEnable() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -490,7 +485,7 @@ func CDPServiceWorkerEnable() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -564,8 +559,7 @@ func CDPServiceWorkerSetForceUpdateOnPageLoad(forceUpdate bool) (string, error) 
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求参数
 	params := fmt.Sprintf(`"forceUpdateOnPageLoad": %t`, forceUpdate)
@@ -591,7 +585,7 @@ func CDPServiceWorkerSetForceUpdateOnPageLoad(forceUpdate bool) (string, error) 
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -667,8 +661,7 @@ func CDPServiceWorkerSkipWaiting(versionId string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求参数
 	params := fmt.Sprintf(`"versionId": "%s"`, versionId)
@@ -694,7 +687,7 @@ func CDPServiceWorkerSkipWaiting(versionId string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -773,8 +766,7 @@ func CDPServiceWorkerStartWorker(versionId string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求参数
 	params := fmt.Sprintf(`"versionId": "%s"`, versionId)
@@ -800,7 +792,7 @@ func CDPServiceWorkerStartWorker(versionId string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -878,8 +870,7 @@ func CDPServiceWorkerStopAllWorkers() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -902,7 +893,7 @@ func CDPServiceWorkerStopAllWorkers() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -976,8 +967,7 @@ func CDPServiceWorkerStopWorker(versionId string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求参数
 	params := fmt.Sprintf(`"versionId": "%s"`, versionId)
@@ -1003,7 +993,7 @@ func CDPServiceWorkerStopWorker(versionId string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1082,8 +1072,7 @@ func CDPServiceWorkerUnregister(scopeURL string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求参数
 	params := fmt.Sprintf(`"scopeURL": "%s"`, scopeURL)
@@ -1109,7 +1098,7 @@ func CDPServiceWorkerUnregister(scopeURL string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1188,8 +1177,7 @@ func CDPServiceWorkerUpdateRegistration(scopeURL string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求参数
 	params := fmt.Sprintf(`"scopeURL": "%s"`, scopeURL)
@@ -1215,7 +1203,7 @@ func CDPServiceWorkerUpdateRegistration(scopeURL string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

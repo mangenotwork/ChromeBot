@@ -22,9 +22,9 @@ func GetHtml() (string, error) {
 		return "", nil
 	}
 
-	chromeInstance.NextID++
+	reqID := nextMsgID()
 	msg := map[string]interface{}{
-		"id":     chromeInstance.NextID,
+		"id":     reqID,
 		"method": "Runtime.evaluate",
 		"params": map[string]interface{}{
 			"expression":    chromeHtmlJS,
@@ -47,12 +47,12 @@ func GetHtml() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				gt.Info("消息队列已关闭")
 				return "", fmt.Errorf("消息队列已关闭")
 			}
-			if chromeInstance.NextID == respMsg.ID {
+			if reqID == respMsg.ID {
 				result, err := gt.Json2Map(respMsg.Content)
 				if err != nil {
 					log.Println("回复内容解析错误")
@@ -67,17 +67,19 @@ func GetHtml() (string, error) {
 								if resultBodyMapOK {
 									value, valueOK := resultBodyMap["value"].(map[string]any)
 									if valueOK {
-										htmlBody, htmlBodyOK := value["html"]
-										if htmlBodyOK {
-											htmlBodyStr, err := decodeUnicodeInHTML(htmlBody.(string))
+										if htmlData, htmlOK := value["html"]; htmlOK {
+											htmlBody, htmlBodyOK := htmlData.(string)
+											if !htmlBodyOK {
+												return "", fmt.Errorf("[Chrome] 页面html字段类型错误(%T)", htmlData)
+											}
+											htmlBodyStr, err := decodeUnicodeInHTML(htmlBody)
 											if err != nil {
-												htmlBodyStr = htmlBody.(string)
+												htmlBodyStr = htmlBody
 											}
 											return htmlBodyStr, nil
-										} else {
-											log.Println("[Chrome]未获取到页面html = ", value["error"])
-											return "", fmt.Errorf("[Chrome] 未获取到页面html,err: %s", value["error"].(string))
 										}
+										log.Println("[Chrome]未获取到页面html = ", value["error"])
+										return "", fmt.Errorf("[Chrome] 未获取到页面html,err: %s", gt.Any2String(value["error"]))
 									}
 								}
 							}
@@ -86,8 +88,6 @@ func GetHtml() (string, error) {
 					return "", fmt.Errorf("[Chrome] 未获取到页面html")
 				}
 
-			} else {
-				utils.Debug("不是自己的消息")
 			}
 
 		case <-timer.C:

@@ -222,7 +222,10 @@ func MatchContentPrintDOM(node *DOMNode, text string) string {
 
 	// 递归打印子节点
 	for _, child := range node.Children {
-		MatchContentPrintDOM(child, text)
+		xpath := MatchContentPrintDOM(child, text)
+		if xpath != "" {
+			return xpath
+		}
 	}
 
 	return ""

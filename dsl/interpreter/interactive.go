@@ -48,7 +48,12 @@ func (i *Interpreter) evaluateHttpStmt(expr *ast.HttpStmt, ctx *Context, hang in
 		args[idx] = i.evaluateExpr(arg, ctx, hang)
 	}
 
-	oneArg := strings.ToLower(args[0].(string))
+	methodVal, methodOK := args[0].(string)
+	if !methodOK {
+		i.ErrorShow(hang, fmt.Sprintf("http第一个参数必须是字符串方法名，得到: %T", args[0]))
+		return nil
+	}
+	oneArg := strings.ToLower(methodVal)
 	if oneArg != "get" && oneArg != "post" && oneArg != "put" && oneArg != "delete" &&
 		oneArg != "options" && oneArg != "head" && oneArg != "patch" {
 		i.ErrorShow(hang, "http第一个参数必须是 get, post, put, delete")

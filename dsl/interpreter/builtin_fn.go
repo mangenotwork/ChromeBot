@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html/template"
 	"os"
+	"reflect"
 	"strings"
 )
 
@@ -279,8 +280,10 @@ func builtinHas(args []Value) (Value, error) {
 	case []Value:
 		exists = false
 		for _, v := range args[0].([]Value) {
-			if v == args[1] {
+			// 使用深度比较，避免对切片/字典等不可比较类型使用 == 触发 panic
+			if reflect.DeepEqual(v, args[1]) {
 				exists = true
+				break
 			}
 		}
 	default:
@@ -359,13 +362,20 @@ func builtAppend(args []Value) (Value, error) {
 		return nil, fmt.Errorf("append(list, item) 需要两个参数")
 	}
 
-	args[0] = append(args[0].([]Value), args[1])
+	list, ok := args[0].([]Value)
+	if !ok {
+		return nil, fmt.Errorf("append(list, item) 第一个参数必须是列表，得到: %T", args[0])
+	}
 
-	return args[0], nil
+	return append(list, args[1]), nil
 }
 
+// ExitFunc 是 exit() 内置函数使用的退出钩子，默认行为与 os.Exit(0) 一致；
+// 作为库嵌入或测试时可替换为不终止进程的实现。
+var ExitFunc = os.Exit
+
 func builtExit(args []Value) (Value, error) {
-	os.Exit(0)
+	ExitFunc(0)
 	return nil, nil
 }
 
@@ -387,9 +397,13 @@ func builtTpl(args []Value) (Value, error) {
 		return "", fmt.Errorf(("tpl(str, dict) 要求第二个参数是字典"))
 	}
 
-	t, _ := template.New("").Parse(str)
+	t, err := template.New("").Parse(str)
+	if err != nil {
+		return "", fmt.Errorf("tpl: 模板解析失败: %w", err)
+	}
 	var buf bytes.Buffer
-	t.Execute(&buf, dict)
-	result := buf.String()
-	return result, nil
+	if err := t.Execute(&buf, dict); err != nil {
+		return "", fmt.Errorf("tpl: 模板执行失败: %w", err)
+	}
+	return buf.String(), nil
 }

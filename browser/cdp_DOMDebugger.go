@@ -28,8 +28,7 @@ func CDPDOMDebuggerGetEventListeners(objectID string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -55,7 +54,7 @@ func CDPDOMDebuggerGetEventListeners(objectID string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -134,8 +133,7 @@ func CDPDOMDebuggerRemoveDOMBreakpoint(nodeID int, breakpointType string) (strin
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -162,7 +160,7 @@ func CDPDOMDebuggerRemoveDOMBreakpoint(nodeID int, breakpointType string) (strin
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -238,8 +236,7 @@ func CDPDOMDebuggerRemoveEventListenerBreakpoint(eventName string) (string, erro
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -265,7 +262,7 @@ func CDPDOMDebuggerRemoveEventListenerBreakpoint(eventName string) (string, erro
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -354,8 +351,7 @@ func CDPDOMDebuggerRemoveXHRBreakpoint(url string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	params := fmt.Sprintf(`"id": %d, "method": "DOMDebugger.removeXHRBreakpoint"`, reqID)
@@ -382,7 +378,7 @@ func CDPDOMDebuggerRemoveXHRBreakpoint(url string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -495,8 +491,7 @@ func CDPDOMDebuggerSetDOMBreakpoint(nodeID int, breakpointType string) (string, 
 		return "", fmt.Errorf("无效的断点类型: %s，可选值: subtree-modified, attribute-modified, node-removed", breakpointType)
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -523,7 +518,7 @@ func CDPDOMDebuggerSetDOMBreakpoint(nodeID int, breakpointType string) (string, 
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -629,8 +624,7 @@ func CDPDOMDebuggerSetEventListenerBreakpoint(eventName string) (string, error) 
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -656,7 +650,7 @@ func CDPDOMDebuggerSetEventListenerBreakpoint(eventName string) (string, error) 
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -776,8 +770,7 @@ func CDPDOMDebuggerSetXHRBreakpoint(urlPattern string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -803,7 +796,7 @@ func CDPDOMDebuggerSetXHRBreakpoint(urlPattern string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

@@ -33,8 +33,7 @@ func CDPExtensionsClearStorageItems(extensionID string, storageTypes []string, o
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建存储类型数组
 	storageTypesJSON, err := json.Marshal(storageTypes)
@@ -83,7 +82,7 @@ func CDPExtensionsClearStorageItems(extensionID string, storageTypes []string, o
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -256,8 +255,7 @@ func CDPExtensionsGetExtensions() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -280,7 +278,7 @@ func CDPExtensionsGetExtensions() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -328,8 +326,7 @@ func CDPExtensionsGetStorageItems(extensionID string, storageTypes []string) (st
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建存储类型数组
 	storageTypesJSON, err := json.Marshal(storageTypes)
@@ -362,7 +359,7 @@ func CDPExtensionsGetStorageItems(extensionID string, storageTypes []string) (st
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -701,8 +698,7 @@ func CDPExtensionsLoadUnpacked(path string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -728,7 +724,7 @@ func CDPExtensionsLoadUnpacked(path string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -777,8 +773,7 @@ func CDPExtensionsRemoveStorageItems(extensionID string, storageTypes []string, 
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建存储类型数组
 	storageTypesJSON, err := json.Marshal(storageTypes)
@@ -827,7 +822,7 @@ func CDPExtensionsRemoveStorageItems(extensionID string, storageTypes []string, 
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1217,8 +1212,7 @@ func CDPExtensionsSetStorageItems(extensionID string, storageItems []StorageItem
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建存储项数组
 	storageItemsJSON, err := json.Marshal(storageItems)
@@ -1251,7 +1245,7 @@ func CDPExtensionsSetStorageItems(extensionID string, storageItems []StorageItem
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1889,8 +1883,7 @@ func CDPExtensionsTriggerAction(extensionID, actionName string, parameters map[s
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建参数
 	var parametersJSON string
@@ -1933,7 +1926,7 @@ func CDPExtensionsTriggerAction(extensionID, actionName string, parameters map[s
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1987,11 +1980,22 @@ func CDPExtensionsTriggerBrowserAction(extensionID, actionName string) (string, 
 }
 
 // 辅助函数: CDPExtensionsTriggerActionWithCallback 带回调的触发动作
-func CDPExtensionsTriggerActionWithCallback(extensionID, actionName string, parameters map[string]interface{}, callback func(string, error)) {
+// callback 为 nil 时直接返回 error：该回调在 goroutine 中执行，nil 调用会 panic
+// 且无法被调用方 recover。回调执行本身也放在 recover 保护内。
+func CDPExtensionsTriggerActionWithCallback(extensionID, actionName string, parameters map[string]interface{}, callback func(string, error)) error {
+	if callback == nil {
+		return fmt.Errorf("callback 不能为 nil")
+	}
 	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				log.Printf("[CDPExtensionsTriggerActionWithCallback] 回调 panic 已恢复: %v", r)
+			}
+		}()
 		result, err := CDPExtensionsTriggerAction(extensionID, actionName, parameters)
 		callback(result, err)
 	}()
+	return nil
 }
 
 /*
@@ -2378,8 +2382,7 @@ func CDPExtensionsUninstall(extensionID string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -2405,7 +2408,7 @@ func CDPExtensionsUninstall(extensionID string) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

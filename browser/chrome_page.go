@@ -14,9 +14,9 @@ func PageEnable() error {
 	}
 
 	// 1. 启用Page事件监听（必须）
-	chromeInstance.NextID++
+	reqID := nextMsgID()
 	msg := map[string]interface{}{
-		"id":        chromeInstance.NextID,
+		"id":        reqID,
 		"method":    "Page.enable",
 		"params":    map[string]interface{}{},
 		"sessionId": chromeInstance.NowTabSession,
@@ -35,17 +35,16 @@ func PageEnable() error {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				log.Println("消息队列已关闭")
 				return fmt.Errorf("消息队列已关闭")
 			}
-			if chromeInstance.NextID == respMsg.ID {
+			if reqID == respMsg.ID {
 				utils.Debug("收到的消息 -> ", respMsg.Content)
 
-				chromeInstance.NextID++
 				disableFrameEvents := map[string]interface{}{
-					"id":        chromeInstance.NextID,
+					"id":        nextMsgID(),
 					"method":    "Page.setLifecycleEventsEnabled", // 禁用生命周期事件
 					"params":    map[string]interface{}{"enabled": false},
 					"sessionId": chromeInstance.NowTabSession,

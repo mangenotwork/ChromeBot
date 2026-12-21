@@ -676,42 +676,55 @@ func processArgs(interp *interpreter.Interpreter, args []string) []string {
 
 			prevList := strings.SplitN(prev, "=", 2)
 
-			if len(prevList) == 2 {
-
-				if !hasChromeSupport(prevList[0]) {
-					fmt.Println("[Chrome]未知命令 ", prevList[0], ";请参考文档。")
-					return nil
-				}
-
-				funcName := prevList[1]
-				utils.Debug("检查到函数 --> ", funcName)
-				fn, has := interp.Global().GetFunc(funcName)
-				utils.Debug("找到函数结果  --> ", has)
-				utils.Debug("找到函数参数 --> ", innerElements, " | len:", len(innerElements))
-				fnArgs := make([]interpreter.Value, 0)
-				for _, arg := range innerElements {
-					val, valHas := interp.Global().GetVar(arg)
-					if valHas {
-						arg = val.(string)
-					}
-					fnArgs = append(fnArgs, arg)
-				}
-				utils.Debug("整理出函数参数 --> ", fnArgs, " | len:", len(fnArgs))
-				rse, rseErr := fn(fnArgs)
-				if rseErr != nil {
-					fmt.Println("[Chrome]命令行中的函数运行出现错误, err = ", rseErr.Error())
-					return result
-				}
-				utils.Debug("函数运行结果 ", rse)
-				// 拼接成完整字符串（前元素 + ( + 拼接内容 + )）
-				fullStr := fmt.Sprintf("%s=%s", prevList[0], rse)
-				utils.Debug("fullStr = ", fullStr)
-
-				result = append(result, fullStr)
-
-				// 跳过已处理的元素
+			if len(prevList) != 2 {
+				// 左括号前的 token 不含 '='，无法按 "命令=函数(...)" 解析。
+				// 这里按原样保留整段内容并推进下标，避免在同一个 args[i]=="(" 上死循环。
+				result = append(result, prev, args[i])
+				result = append(result, innerElements...)
+				result = append(result, args[rightIdx])
 				i = rightIdx + 1
+				continue
 			}
+
+			if !hasChromeSupport(prevList[0]) {
+				fmt.Println("[Chrome]未知命令 ", prevList[0], ";请参考文档。")
+				return nil
+			}
+
+			funcName := prevList[1]
+			utils.Debug("检查到函数 --> ", funcName)
+			fn, has := interp.Global().GetFunc(funcName)
+			if !has || fn == nil {
+				// 未注册函数：打印错误并拒绝执行该参数，绝不能调用 nil 函数导致 panic。
+				fmt.Printf("[Chrome]函数不存在: %s，已跳过参数 %s\n", funcName, prev)
+				i = rightIdx + 1
+				continue
+			}
+			utils.Debug("找到函数结果  --> ", has)
+			utils.Debug("找到函数参数 --> ", innerElements, " | len:", len(innerElements))
+			fnArgs := make([]interpreter.Value, 0)
+			for _, arg := range innerElements {
+				val, valHas := interp.Global().GetVar(arg)
+				if valHas {
+					arg = val.(string)
+				}
+				fnArgs = append(fnArgs, arg)
+			}
+			utils.Debug("整理出函数参数 --> ", fnArgs, " | len:", len(fnArgs))
+			rse, rseErr := fn(fnArgs)
+			if rseErr != nil {
+				fmt.Println("[Chrome]命令行中的函数运行出现错误, err = ", rseErr.Error())
+				return result
+			}
+			utils.Debug("函数运行结果 ", rse)
+			// 拼接成完整字符串（前元素 + ( + 拼接内容 + )）
+			fullStr := fmt.Sprintf("%s=%s", prevList[0], rse)
+			utils.Debug("fullStr = ", fullStr)
+
+			result = append(result, fullStr)
+
+			// 跳过已处理的元素
+			i = rightIdx + 1
 
 		} else {
 			if i+1 < length && args[i+1] == "(" {

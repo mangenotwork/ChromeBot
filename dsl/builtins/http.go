@@ -31,26 +31,61 @@ func registerHttp(interp *interpreter.Interpreter) {
 	interp.Global().SetFunc("http", func(args []interpreter.Value) (interpreter.Value, error) {
 		utils.Debug("执行 http 的操作，参数是 ", args, len(args))
 
-		argMap := args[0].(map[string]interpreter.Value)
+		if len(args) == 0 {
+			return nil, fmt.Errorf("http 需要一个字典参数")
+		}
+
+		// 入口先做类型校验，避免 args[0].(map...) / argMap["method"].(string) 直接 panic。
+		var argMap map[string]interpreter.Value
+		switch v := args[0].(type) {
+		case map[string]interpreter.Value:
+			argMap = v
+		case interpreter.DictType:
+			// DictType 是 map[Value]Value，需要按键转成 string 的字典。
+			argMap = make(map[string]interpreter.Value, len(v))
+			for k, val := range v {
+				if key, ok := k.(string); ok {
+					argMap[key] = val
+				}
+			}
+		default:
+			return nil, fmt.Errorf("http 参数要求是字典，实际类型是 %T", args[0])
+		}
+
+		var method string
+		switch v := argMap["method"].(type) {
+		case string:
+			method = v
+		case *ast.String:
+			method = v.Value
+		default:
+			return nil, fmt.Errorf("http method 参数要求是字符串")
+		}
+		if method == "" {
+			return nil, fmt.Errorf("http method 不能为空")
+		}
 
 		// 校验参数类型
 		req := &httpclient.HttpReq{
-			Method: argMap["method"].(string),
+			Method: method,
 			Header: gt.Header{},
 			Cookie: make(gt.Cookie),
 		}
 
-		if val, ok := argMap["url"]; ok {
-			utils.Debugf("http val T : %T \n", val)
-			switch val := val.(type) {
-			case string:
-				req.Url = val
-			case *ast.String:
-				req.Url = val.Value
-			default:
-				interp.ErrorMessage("url参数要求类型是str")
-				return nil, nil
-			}
+		urlVal, hasURL := argMap["url"]
+		if !hasURL {
+			return nil, fmt.Errorf("http 缺少 url 参数")
+		}
+		switch val := urlVal.(type) {
+		case string:
+			req.Url = val
+		case *ast.String:
+			req.Url = val.Value
+		default:
+			return nil, fmt.Errorf("http url 参数要求类型是str，实际类型是 %T", urlVal)
+		}
+		if strings.TrimSpace(req.Url) == "" {
+			return nil, fmt.Errorf("http url 不能为空")
 		}
 
 		if val, ok := argMap["body"]; ok {

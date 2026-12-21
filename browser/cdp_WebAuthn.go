@@ -29,8 +29,7 @@ func CDPWebAuthnAddCredential(credential interface{}) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 序列化凭证参数
 	credentialBytes, err := json.Marshal(credential)
@@ -63,7 +62,7 @@ func CDPWebAuthnAddCredential(credential interface{}) (string, error) {
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -158,8 +157,7 @@ func CDPWebAuthnAddVirtualAuthenticator(options interface{}) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 序列化配置参数
 	optBytes, err := json.Marshal(options)
@@ -192,7 +190,7 @@ func CDPWebAuthnAddVirtualAuthenticator(options interface{}) (string, error) {
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -285,8 +283,7 @@ func CDPWebAuthnClearCredentials() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -310,7 +307,7 @@ func CDPWebAuthnClearCredentials() (string, error) {
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -388,8 +385,7 @@ func CDPWebAuthnDisable() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -413,7 +409,7 @@ func CDPWebAuthnDisable() (string, error) {
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -491,8 +487,7 @@ func CDPWebAuthnEnable() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -516,7 +511,7 @@ func CDPWebAuthnEnable() (string, error) {
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -596,8 +591,7 @@ func CDPWebAuthnGetCredential(credentialId string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -624,7 +618,7 @@ func CDPWebAuthnGetCredential(credentialId string) (string, error) {
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -703,8 +697,7 @@ func CDPWebAuthnGetCredentials() (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -728,7 +721,7 @@ func CDPWebAuthnGetCredentials() (string, error) {
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -808,8 +801,7 @@ func CDPWebAuthnRemoveCredential(credentialId string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -836,7 +828,7 @@ func CDPWebAuthnRemoveCredential(credentialId string) (string, error) {
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -918,8 +910,7 @@ func CDPWebAuthnRemoveVirtualAuthenticator(authenticatorId string) (string, erro
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -946,7 +937,7 @@ func CDPWebAuthnRemoveVirtualAuthenticator(authenticatorId string) (string, erro
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1031,8 +1022,7 @@ func CDPWebAuthnSetAutomaticPresenceSimulation(authenticatorId string, enabled b
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1060,7 +1050,7 @@ func CDPWebAuthnSetAutomaticPresenceSimulation(authenticatorId string, enabled b
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1142,8 +1132,7 @@ func CDPWebAuthnSetCredentialProperties(credentialId string, properties interfac
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 序列化属性参数
 	propBytes, err := json.Marshal(properties)
@@ -1177,7 +1166,7 @@ func CDPWebAuthnSetCredentialProperties(credentialId string, properties interfac
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1268,8 +1257,7 @@ func CDPWebAuthnSetResponseOverrideBits(authenticatorId string, bits interface{}
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 序列化覆盖参数
 	bitsBytes, err := json.Marshal(bits)
@@ -1303,7 +1291,7 @@ func CDPWebAuthnSetResponseOverrideBits(authenticatorId string, bits interface{}
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1393,8 +1381,7 @@ func CDPWebAuthnSetUserVerified(authenticatorId string, isUserVerified bool) (st
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建CDP请求消息
 	message := fmt.Sprintf(`{
@@ -1422,7 +1409,7 @@ func CDPWebAuthnSetUserVerified(authenticatorId string, isUserVerified bool) (st
 	// 监听响应消息队列
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

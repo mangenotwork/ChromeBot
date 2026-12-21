@@ -20,8 +20,7 @@ func CDPBrowserClose() (string, error) {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Browser.close")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// Browser.close 方法不需要参数
 	message := fmt.Sprintf(`{
@@ -43,7 +42,7 @@ func CDPBrowserClose() (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -91,8 +90,7 @@ func CDPBrowserResetPermissions(origin string) (string, error) {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 	message := fmt.Sprintf(`{
 		"id": %d,
 		"method": "Browser.resetPermissions",
@@ -113,7 +111,7 @@ func CDPBrowserResetPermissions(origin string) (string, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("CDP消息队列异常关闭")
 			}
@@ -155,8 +153,7 @@ func CDPBrowserGetWindowForTarget(targetId string) (int, error) {
 		return 0, fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -178,7 +175,7 @@ func CDPBrowserGetWindowForTarget(targetId string) (int, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return 0, fmt.Errorf("消息队列已关闭")
 			}
@@ -230,8 +227,7 @@ func CDPBrowserGetWindowBounds(windowId int) (map[string]interface{}, error) {
 		return nil, fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -254,7 +250,7 @@ func CDPBrowserGetWindowBounds(windowId int) (map[string]interface{}, error) {
 	defer timer.Stop()
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, fmt.Errorf("CDP消息队列异常关闭")
 			}
@@ -433,8 +429,7 @@ func getAllTargets() ([]TargetInfo, error) {
 		return nil, fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建 Target.getTargets 请求
 	// 该方法可以获取所有可用的目标列表
@@ -457,7 +452,7 @@ func getAllTargets() ([]TargetInfo, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, fmt.Errorf("消息队列已关闭")
 			}
@@ -767,8 +762,7 @@ func evaluateJavaScriptSimple(sessionId, script string) (interface{}, error) {
 		return nil, fmt.Errorf("CDP连接不可用")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	escapedScript := strings.ReplaceAll(script, `"`, `\"`)
 	escapedScript = strings.ReplaceAll(escapedScript, "\n", "\\n")
@@ -795,7 +789,7 @@ func evaluateJavaScriptSimple(sessionId, script string) (interface{}, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return nil, fmt.Errorf("消息队列关闭")
 			}
@@ -944,8 +938,7 @@ func detachFromTarget(sessionId string) error {
 		return fmt.Errorf("CDP连接不可用")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -968,7 +961,7 @@ func detachFromTarget(sessionId string) error {
 
 		for {
 			select {
-			case respMsg, ok := <-messageQueue:
+			case respMsg, ok := <-cdpMsgQueue(reqID):
 				if !ok {
 					return
 				}
@@ -1058,8 +1051,7 @@ func CDPBrowserSetContentsSizeFn(windowId int, width, height int, options ...Set
 	windowWidth, windowHeight := calculateWindowSize(width, height, config.IncludeChrome)
 
 	// 6. 构建新的边界设置
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := buildSetWindowBoundsMessage(reqID, windowId, windowWidth, windowHeight, config, currentBounds)
 
@@ -1199,7 +1191,7 @@ func waitForSetWindowBoundsResponse(reqID, windowId, width, height int) (string,
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1287,8 +1279,7 @@ func CDPBrowserSetWindowBounds(windowId, left, top, width, height int, windowSta
 		return "", fmt.Errorf("无效的窗口状态: %s", windowState)
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	// 构建消息
 	message := fmt.Sprintf(`{
@@ -1321,7 +1312,7 @@ func CDPBrowserSetWindowBounds(windowId, left, top, width, height int, windowSta
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}
@@ -1372,8 +1363,7 @@ func CDPBrowserSetContentsSize(windowId, width, height int) (string, error) {
 		return "", fmt.Errorf("width 和 height 不能同时省略")
 	}
 
-	chromeInstance.NextID++
-	reqID := chromeInstance.NextID
+	reqID := nextMsgID()
 
 	message := fmt.Sprintf(`{
 		"id": %d,
@@ -1399,7 +1389,7 @@ func CDPBrowserSetContentsSize(windowId, width, height int) (string, error) {
 
 	for {
 		select {
-		case respMsg, ok := <-messageQueue:
+		case respMsg, ok := <-cdpMsgQueue(reqID):
 			if !ok {
 				return "", fmt.Errorf("消息队列已关闭")
 			}

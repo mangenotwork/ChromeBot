@@ -10,6 +10,7 @@ import (
 	"ChromeBot/utils"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 // TokenType 令牌类型
@@ -176,15 +177,21 @@ func New(input string) *Lexer {
 	return l
 }
 
+// readChar 按 UTF-8 解码读取下一个字符（rune）。
+// position/readPosition 均为字节偏移：position 是当前 rune 的起始字节，
+// readPosition 是下一个 rune 的起始字节，因此多字节字符不会被拆成单字节。
 func (l *Lexer) readChar() {
 	if l.readPosition >= len(l.input) {
 		l.ch = 0
-	} else {
-		l.ch = rune(l.input[l.readPosition])
+		l.position = len(l.input)
+		l.column++
+		return
 	}
 
+	r, width := utf8.DecodeRuneInString(l.input[l.readPosition:])
+	l.ch = r
 	l.position = l.readPosition
-	l.readPosition++
+	l.readPosition += width
 	l.column++
 
 	if l.ch == '\n' {
@@ -197,7 +204,8 @@ func (l *Lexer) peekChar() rune {
 	if l.readPosition >= len(l.input) {
 		return 0
 	}
-	return rune(l.input[l.readPosition])
+	r, _ := utf8.DecodeRuneInString(l.input[l.readPosition:])
+	return r
 }
 
 // NextToken 获取下一个令牌
@@ -383,33 +391,13 @@ func (l *Lexer) skipComment() {
 	l.readChar() // 跳过换行符
 }
 
+// readIdentifier 读取标识符：Unicode 字母、数字与下划线组成的连续字符。
+// 标识符由 rune 组成（中文等 Unicode 字母可作标识符），引号等其它字符直接终止标识符。
 func (l *Lexer) readIdentifier() string {
 	position := l.position
 
-	for {
-		// 允许的字符：字母、数字、下划线、等号、点、冒号、减号
-		if isLetter(l.ch) || isDigit(l.ch) || l.ch == '_' {
-			l.readChar()
-		} else if l.ch == '"' || l.ch == '\'' || l.ch == '`' {
-			l.readChar() // 读取引号
-			for l.ch != '"' && l.ch != '\'' && l.ch != 0 {
-				if l.ch == '\\' {
-					l.readChar() // 跳过转义符
-					if l.ch != 0 {
-						l.readChar() // 读取转义字符
-					}
-				} else {
-					l.readChar()
-				}
-			}
-			// 跳过结束引号
-			if l.ch == '"' || l.ch == '`' {
-				l.readChar()
-			}
-		} else {
-			// 遇到其他字符，停止读取
-			break
-		}
+	for isLetter(l.ch) || isDigit(l.ch) || l.ch == '_' {
+		l.readChar()
 	}
 
 	return l.input[position:l.position]
@@ -472,33 +460,37 @@ func (l *Lexer) readFloat() string {
 	return number
 }
 
+// readString 读取字符串字面量。只有与起始引号相同类型的引号才结束字符串，
+// 因此双引号串里的单引号（如 "it's"）不会被当作结束符；反斜杠转义统一跳过。
 func (l *Lexer) readString() string {
+	quote := l.ch              // 记住起始引号：' " 或 `
 	position := l.position + 1 // 跳过开始的引号
 
 	for {
 		l.readChar()
 
 		if l.ch == 0 {
-			// 文件结束
+			// 文件结束（未闭合字符串）
 			break
 		}
 
-		if l.ch == '"' || l.ch == '\'' || l.ch == '`' {
+		if l.ch == quote {
 			break
 		}
 
 		if l.ch == '\\' {
-			// 跳过转义字符和它后面的字符
+			// 跳过转义符和它后面的字符（包含转义后的引号）
 			l.readChar()
+			if l.ch == 0 {
+				break
+			}
 			continue
 		}
-
 	}
 
-	if l.ch == '"' || l.ch == '\'' || l.ch == '`' {
+	if l.ch == quote {
 		// 正常结束，有右引号
-		str := l.input[position:l.position]
-		return unescapeString(str)
+		return unescapeString(l.input[position:l.position])
 	}
 
 	// 字符串没有正确结束
@@ -517,8 +509,12 @@ func unescapeString(s string) string {
 			switch s[i] {
 			case '\\':
 				result.WriteByte('\\')
-			case '"', '\'', '`':
+			case '"':
 				result.WriteByte('"')
+			case '\'':
+				result.WriteByte('\'')
+			case '`':
+				result.WriteByte('`')
 			case 'n':
 				result.WriteByte('\n')
 			case 't':
@@ -528,7 +524,7 @@ func unescapeString(s string) string {
 			case '0':
 				result.WriteByte('\x00')
 			default:
-				// 对于 \t, \n 等，如果不是转义序列的一部分所以写回反斜杠和字符
+				// 非转义序列：原样写回反斜杠和字符
 				result.WriteByte('\\')
 				result.WriteByte(s[i])
 			}

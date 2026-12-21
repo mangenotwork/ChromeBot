@@ -301,12 +301,28 @@ func MoveFile(src, dst string) error {
 	return os.Rename(src, dst)
 }
 
+// sameFilePath 判断 dst 是否与 srcInfo 指向同一个文件/目录。
+// 目标尚未存在（或父路径不存在）时返回 false。
+func sameFilePath(srcInfo os.FileInfo, dst string) bool {
+	dstInfo, err := os.Stat(dst)
+	if err != nil {
+		return false
+	}
+	return os.SameFile(srcInfo, dstInfo)
+}
+
 // Copy 通用复制函数：自动判断 复制文件 / 复制目录（递归）
 func CopyFile(src, dst string) error {
 	// 获取源信息
 	srcInfo, err := os.Stat(src)
 	if err != nil {
 		return err
+	}
+
+	// 禁止自复制：目标是同一文件时 os.Create(dst) 会截断源文件，造成静默数据丢失；
+	// 目标是同一目录时会递归复制自身。
+	if sameFilePath(srcInfo, dst) {
+		return fmt.Errorf("复制失败：源路径与目标路径指向同一个文件/目录 %s", src)
 	}
 
 	// 如果是目录，调用目录复制
@@ -319,6 +335,15 @@ func CopyFile(src, dst string) error {
 
 // copyFile 复制单个文件
 func copyFile(src, dst string) error {
+	// 直接调用本函数时同样需要自复制保护（避免截断源文件）
+	srcInfo, err := os.Stat(src)
+	if err != nil {
+		return err
+	}
+	if sameFilePath(srcInfo, dst) {
+		return fmt.Errorf("复制失败：源路径与目标路径指向同一个文件 %s", src)
+	}
+
 	// 打开源文件
 	srcFile, err := os.Open(src)
 	if err != nil {
@@ -345,6 +370,15 @@ func copyFile(src, dst string) error {
 
 // copyDir 递归复制目录
 func copyDir(srcDir, dstDir string) error {
+	// 禁止目录自复制（否则会不断复制自身内容）
+	srcInfo, err := os.Stat(srcDir)
+	if err != nil {
+		return err
+	}
+	if sameFilePath(srcInfo, dstDir) {
+		return fmt.Errorf("复制失败：源路径与目标路径指向同一个目录 %s", srcDir)
+	}
+
 	// 读取源目录所有内容
 	entries, err := os.ReadDir(srcDir)
 	if err != nil {
