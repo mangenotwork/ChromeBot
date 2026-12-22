@@ -1,3 +1,7 @@
+# ChromeBot
+
+**简体中文** | [English](README.en.md)
+
 谷歌浏览器（Chrome）自动化平台，通过输入指令或脚本(chrome bot script)自动执行操作Chrome，支持采样输出(页面html,监听Chrome信息等等),与Chrome交互由CDP协议实现;
 还支持http请求(curl的功能)，系统级别的脚本交互(编写系统脚本)，常用与自动化场景（自动化测试，接口测试，爬虫脚本，系统脚本)和定制模拟操作场景(编写自动化操作机器人)等;
 
@@ -24,7 +28,9 @@
 ## 运行
 chromeBot.exe case.cbs
 
-文档 ： [ChromeBot Script 文档](_doc/DSL_v0.1.md)
+文档索引：[`_doc/README.md`](_doc/README.md)（中文默认，含英文版链接）
+
+文档： [ChromeBot Script 文档（中文）](_doc/DSL_v0.1.md) | [English](_doc/DSL_v0.1_en.md)
 
 脚本示例
 

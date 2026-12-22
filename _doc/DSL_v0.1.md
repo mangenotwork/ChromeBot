@@ -1,4 +1,7 @@
 # ChromeBot Script 
+
+> 语言 / Language: **简体中文** | [English](DSL_v0.1_en.md)
+
 是基于ATS实现是DSL语言，主要用于ChromeBot执行自动化任务的脚本编写，脚本文件后缀为.cbs
 
 ## 运行
