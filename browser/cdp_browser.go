@@ -16,7 +16,7 @@ func CDPBrowserClose() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP 未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Browser.close")
 	}
 
@@ -28,7 +28,7 @@ func CDPBrowserClose() (string, error) {
 		"method": "Browser.close"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Browser.close 失败:", err)
 		return "", err
@@ -49,16 +49,16 @@ func CDPBrowserClose() (string, error) {
 			if reqID == respMsg.ID {
 				content := utils.JsonPrettyFormat(respMsg.Content)
 				utils.Debugf("[CDP Browser.close] 收到回复 -> %s", content)
-				if chromeInstance.BrowserWSConn != nil {
-					chromeInstance.BrowserWSConn.Close()
-					chromeInstance.BrowserWSConn = nil
+				if chromeInstance.browserWS() != nil {
+					chromeInstance.browserWS().Close()
+					chromeInstance.setBrowserWS(nil)
 				}
 				return content, nil
 			}
 		case <-timer.C:
-			if chromeInstance.BrowserWSConn != nil {
-				chromeInstance.BrowserWSConn.Close()
-				chromeInstance.BrowserWSConn = nil
+			if chromeInstance.browserWS() != nil {
+				chromeInstance.browserWS().Close()
+				chromeInstance.setBrowserWS(nil)
 			}
 			return "", fmt.Errorf("Browser.close 请求超时")
 		}
@@ -86,7 +86,7 @@ func CDPBrowserResetPermissions(origin string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP 功能未启用，无法调用 Browser.resetPermissions")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -98,7 +98,7 @@ func CDPBrowserResetPermissions(origin string) (string, error) {
 			"origin": "%s"
 		}
 	}`, reqID, origin)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Printf("[ERROR] 发送 Browser.resetPermissions 请求失败 (origin: %s): %v", origin, err)
 		return "", fmt.Errorf("发送重置权限请求失败: %w", err)
@@ -149,7 +149,7 @@ func CDPBrowserGetWindowForTarget(targetId string) (int, error) {
 		return 0, fmt.Errorf("CDP 功能未启用")
 	}
 
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return 0, fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -163,7 +163,7 @@ func CDPBrowserGetWindowForTarget(targetId string) (int, error) {
 		}
 	}`, reqID, targetId)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Printf("[ERROR] 发送 Browser.getWindowForTarget 失败: %v", err)
 		return 0, err
@@ -223,7 +223,7 @@ func CDPBrowserGetWindowBounds(windowId int) (map[string]interface{}, error) {
 		return nil, fmt.Errorf("CDP 功能未启用，无法调用 Browser.getWindowBounds")
 	}
 
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return nil, fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -237,7 +237,7 @@ func CDPBrowserGetWindowBounds(windowId int) (map[string]interface{}, error) {
 		}
 	}`, reqID, windowId)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Printf("[ERROR] 发送 Browser.getWindowBounds 请求失败 (windowId: %d): %v", windowId, err)
 		return nil, fmt.Errorf("发送获取窗口边界请求失败: %w", err)
@@ -425,7 +425,7 @@ func getAllTargets() ([]TargetInfo, error) {
 		return nil, fmt.Errorf("CDP 功能未启用")
 	}
 
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return nil, fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -438,7 +438,7 @@ func getAllTargets() ([]TargetInfo, error) {
 		"method": "Target.getTargets"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Printf("[ERROR] 发送 Target.getTargets 失败: %v", err)
 		return nil, fmt.Errorf("发送获取目标列表请求失败: %w", err)
@@ -758,7 +758,7 @@ func checkVisibility(targetID string) (bool, error) {
 // evaluateJavaScriptSimple 简化的JavaScript执行
 // todo 改造为公开的公共函数
 func evaluateJavaScriptSimple(sessionId, script string) (interface{}, error) {
-	if !DefaultBrowserWS() || chromeInstance.BrowserWSConn == nil {
+	if !DefaultBrowserWS() || chromeInstance.browserWS() == nil {
 		return nil, fmt.Errorf("CDP连接不可用")
 	}
 
@@ -778,7 +778,7 @@ func evaluateJavaScriptSimple(sessionId, script string) (interface{}, error) {
 		"sessionId": "%s"
 	}`, reqID, escapedScript, sessionId)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return nil, fmt.Errorf("发送JS执行请求失败: %w", err)
 	}
@@ -934,7 +934,7 @@ func getPageDetails(targetID string) (map[string]interface{}, error) {
 
 // detachFromTarget 从target分离
 func detachFromTarget(sessionId string) error {
-	if !DefaultBrowserWS() || chromeInstance.BrowserWSConn == nil {
+	if !DefaultBrowserWS() || chromeInstance.browserWS() == nil {
 		return fmt.Errorf("CDP连接不可用")
 	}
 
@@ -948,7 +948,7 @@ func detachFromTarget(sessionId string) error {
 		}
 	}`, reqID, sessionId)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return fmt.Errorf("发送分离请求失败: %w", err)
 	}
@@ -1024,7 +1024,7 @@ func CDPBrowserSetContentsSizeFn(windowId int, width, height int, options ...Set
 		return "", fmt.Errorf("CDP功能未启用")
 	}
 
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1056,7 +1056,7 @@ func CDPBrowserSetContentsSizeFn(windowId int, width, height int, options ...Set
 	message := buildSetWindowBoundsMessage(reqID, windowId, windowWidth, windowHeight, config, currentBounds)
 
 	// 7. 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Printf("[ERROR] 发送 Browser.setWindowBounds 失败 (windowId: %d): %v", windowId, err)
 		return "", fmt.Errorf("发送设置窗口边界请求失败: %w", err)
@@ -1255,7 +1255,7 @@ func CDPBrowserSetWindowBounds(windowId, left, top, width, height int, windowSta
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1298,7 +1298,7 @@ func CDPBrowserSetWindowBounds(windowId, left, top, width, height int, windowSta
 	}`, reqID, windowId, left, top, width, height, windowState)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送设置窗口边界请求失败: %w", err)
 	}
@@ -1350,7 +1350,7 @@ func CDPBrowserSetContentsSize(windowId, width, height int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1375,7 +1375,7 @@ func CDPBrowserSetContentsSize(windowId, width, height int) (string, error) {
 		}
 	}`, reqID, windowId, width, height)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setContentsSize 请求失败: %w", err)
 	}

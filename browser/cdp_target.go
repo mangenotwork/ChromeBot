@@ -15,7 +15,7 @@ func CDPTargetActivateTarget(targetId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Target.activateTarget")
 	}
 	reqID := nextMsgID()
@@ -27,7 +27,7 @@ func CDPTargetActivateTarget(targetId string) (string, error) {
 		}
 	}`, reqID, targetId)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Target.activateTarget 失败:", err)
 		return "", err
@@ -59,7 +59,7 @@ func CDPTargetAttachToTarget(targetId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Target.attachToTarget")
 	}
 	reqID := nextMsgID()
@@ -71,7 +71,7 @@ func CDPTargetAttachToTarget(targetId string) (string, error) {
 		}
 	}`, reqID, targetId)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Target.attachToTarget 失败:", err)
 		return "", err
@@ -123,7 +123,7 @@ func CDPTargetCloseTarget(targetId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Target.closeTarget")
 	}
 	reqID := nextMsgID()
@@ -135,7 +135,7 @@ func CDPTargetCloseTarget(targetId string) (string, error) {
 		}
 	}`, reqID, targetId)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Target.closeTarget 失败:", err)
 		return "", err
@@ -173,7 +173,7 @@ func CDPTargetCreateBrowserContext() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Target.createBrowserContext")
 	}
 	reqID := nextMsgID()
@@ -182,7 +182,7 @@ func CDPTargetCreateBrowserContext() (string, error) {
 		"method": "Target.createBrowserContext"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Target.createBrowserContext 失败:", err)
 		return "", err
@@ -245,7 +245,7 @@ func CDPTargetCreateTarget(url string, options ...CreateTargetOption) (string, e
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Target.createTarget")
 	}
 
@@ -284,7 +284,7 @@ func CDPTargetCreateTarget(url string, options ...CreateTargetOption) (string, e
 
 	message += `}}`
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Target.createTarget 失败:", err)
 		return "", err
@@ -392,7 +392,7 @@ func CDPTargetDetachFromTarget(sessionId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Target.detachFromTarget")
 	}
 	reqID := nextMsgID()
@@ -404,7 +404,7 @@ func CDPTargetDetachFromTarget(sessionId string) (string, error) {
 		}
 	}`, reqID, sessionId)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Target.detachFromTarget 失败:", err)
 		return "", err
@@ -478,7 +478,7 @@ func CDPTargetDisposeBrowserContext(browserContextId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Target.disposeBrowserContext")
 	}
 	reqID := nextMsgID()
@@ -490,7 +490,7 @@ func CDPTargetDisposeBrowserContext(browserContextId string) (string, error) {
 		}
 	}`, reqID, browserContextId)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Target.disposeBrowserContext 失败:", err)
 		return "", err
@@ -522,7 +522,7 @@ func CDPTargetGetBrowserContexts() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Target.getBrowserContexts")
 	}
 	reqID := nextMsgID()
@@ -531,7 +531,7 @@ func CDPTargetGetBrowserContexts() (string, error) {
 		"method": "Target.getBrowserContexts"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Target.getBrowserContexts 失败:", err)
 		return "", err
@@ -563,7 +563,7 @@ func CDPTargetGetTargets() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Target.getTargets")
 	}
 	reqID := nextMsgID()
@@ -572,7 +572,7 @@ func CDPTargetGetTargets() (string, error) {
 		"method": "Target.getTargets"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Target.getTargets 失败:", err)
 		return "", err
@@ -604,7 +604,7 @@ func CDPTargetGetTargetInfo(targetId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 Target.getTargetInfo")
 	}
 	reqID := nextMsgID()
@@ -616,7 +616,7 @@ func CDPTargetGetTargetInfo(targetId string) (string, error) {
 		}
 	}`, reqID, targetId)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 Target.getTargetInfo 失败:", err)
 		return "", err

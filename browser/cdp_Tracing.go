@@ -24,7 +24,7 @@ func CDPTracingEnd() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -37,7 +37,7 @@ func CDPTracingEnd() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Tracing.end 请求失败: %w", err)
 	}
@@ -137,7 +137,7 @@ func CDPTracingStart(traceConfig string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -151,7 +151,7 @@ func CDPTracingStart(traceConfig string) (string, error) {
 	}`, reqID, traceConfig)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Tracing.start 请求失败: %w", err)
 	}
@@ -261,7 +261,7 @@ func CDPTracingGetCategories() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -274,7 +274,7 @@ func CDPTracingGetCategories() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Tracing.getCategories 请求失败: %w", err)
 	}
@@ -371,7 +371,7 @@ func CDPTracingGetTrackEventDescriptors() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -384,7 +384,7 @@ func CDPTracingGetTrackEventDescriptors() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Tracing.getTrackEventDescriptors 请求失败: %w", err)
 	}
@@ -482,7 +482,7 @@ func CDPTracingRecordClockSyncMarker(syncId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -498,7 +498,7 @@ func CDPTracingRecordClockSyncMarker(syncId string) (string, error) {
 	}`, reqID, syncId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Tracing.recordClockSyncMarker 请求失败: %w", err)
 	}
@@ -606,7 +606,7 @@ func CDPTracingRequestMemoryDump(dumpMode string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -622,7 +622,7 @@ func CDPTracingRequestMemoryDump(dumpMode string) (string, error) {
 	}`, reqID, dumpMode)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Tracing.requestMemoryDump 请求失败: %w", err)
 	}

@@ -31,9 +31,9 @@ func GetHtml() (string, error) {
 			"returnByValue": true,
 			"awaitPromise":  true,
 		},
-		"sessionId": chromeInstance.NowTabSession,
+		"sessionId": chromeInstance.nowTabSession(),
 	}
-	err := chromeInstance.NowTabWSConn.WriteJSON(msg)
+	err := chromeInstance.nowTabWS().WriteJSON(msg)
 	if err != nil {
 		gt.Error("发送消息失败:", err)
 		return "", fmt.Errorf("发送消息失败")

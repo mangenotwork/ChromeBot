@@ -32,9 +32,9 @@ func Check(xPath string) (bool, error) {
 			"returnByValue": true,
 			"awaitPromise":  true,
 		},
-		"sessionId": chromeInstance.NowTabSession,
+		"sessionId": chromeInstance.nowTabSession(),
 	}
-	err := chromeInstance.NowTabWSConn.WriteJSON(msg)
+	err := chromeInstance.nowTabWS().WriteJSON(msg)
 	if err != nil {
 		gt.Error("发送消息失败:", err)
 		return false, fmt.Errorf("发送消息失败")

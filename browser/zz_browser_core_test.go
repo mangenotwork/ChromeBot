@@ -253,7 +253,7 @@ func brXSetup(t *testing.T, f *brXFakeCDP, withTab bool) *ChromeProcess {
 		if err != nil {
 			t.Fatalf("brXSetup: ConnTab err = %v", err)
 		}
-		inst.NowTabWSConn = conn
+		inst.setNowTabWS(conn)
 	}
 	return inst
 }
@@ -269,8 +269,8 @@ func brXArmLoadEvent(t *testing.T) {
 }
 
 func brXCloseTabConn(inst *ChromeProcess) {
-	if inst != nil && inst.NowTabWSConn != nil {
-		_ = inst.NowTabWSConn.Close()
+	if inst != nil && inst.nowTabWS() != nil {
+		_ = inst.nowTabWS().Close()
 	}
 }
 
@@ -943,7 +943,7 @@ func TestBrXInitAndBrowserWS(t *testing.T) {
 		if !DefaultBrowserWS() {
 			t.Fatalf("DefaultBrowserWS() = false")
 		}
-		if chromeInstance.BrowserWSConn == nil {
+		if chromeInstance.browserWS() == nil {
 			t.Fatalf("BrowserWSConn not set")
 		}
 		if !strings.Contains(chromeInstance.WebSocketDebuggerUrl, "/browser") {
@@ -1016,14 +1016,14 @@ func TestBrXDefaultNowTab(t *testing.T) {
 		if !DefaultNowTab(true) {
 			t.Fatalf("DefaultNowTab(true) init = false")
 		}
-		if inst.NowTabWSConn == nil {
+		if inst.nowTabWS() == nil {
 			t.Fatalf("NowTabWSConn not established")
 		}
-		if inst.NowTabTargetId != "t1" {
-			t.Fatalf("NowTabTargetId = %q, want t1", inst.NowTabTargetId)
+		if inst.nowTabTargetID() != "t1" {
+			t.Fatalf("NowTabTargetId = %q, want t1", inst.nowTabTargetID())
 		}
-		if inst.NowTabSession != "sess1" {
-			t.Fatalf("NowTabSession = %q, want sess1", inst.NowTabSession)
+		if inst.nowTabSession() != "sess1" {
+			t.Fatalf("NowTabSession = %q, want sess1", inst.nowTabSession())
 		}
 	})
 	t.Run("full-init-new-environment", func(t *testing.T) {
@@ -1042,8 +1042,8 @@ func TestBrXDefaultNowTab(t *testing.T) {
 		if !DefaultNowTab(true) {
 			t.Fatalf("DefaultNowTab(true) new-env = false")
 		}
-		if inst.NowTabTargetId != "t2" {
-			t.Fatalf("NowTabTargetId = %q, want t2 (index 1 for new env)", inst.NowTabTargetId)
+		if inst.nowTabTargetID() != "t2" {
+			t.Fatalf("NowTabTargetId = %q, want t2 (index 1 for new env)", inst.nowTabTargetID())
 		}
 		if !strings.Contains(inst.NowTabWSUrl, "/devtools/page/t2") {
 			t.Fatalf("NowTabWSUrl = %q", inst.NowTabWSUrl)
@@ -1067,8 +1067,8 @@ func TestBrXFirstTabWs(t *testing.T) {
 		if id != "t1" || !strings.Contains(wsURL, "/devtools/page/t1") {
 			t.Fatalf("GetFirstTabWs = %q, %q", id, wsURL)
 		}
-		if chromeInstance.NowTab != "fake-tab" {
-			t.Fatalf("NowTab = %q", chromeInstance.NowTab)
+		if chromeInstance.nowTab() != "fake-tab" {
+			t.Fatalf("NowTab = %q", chromeInstance.nowTab())
 		}
 	})
 	t.Run("two-tabs-new-env", func(t *testing.T) {
@@ -1269,22 +1269,22 @@ func TestBrXTabOps(t *testing.T) {
 		f.setTabs([]map[string]any{brXTab(f.wsBase, "t1", "one"), brXTab(f.wsBase, "t2", "two")})
 		inst := brXSetup(t, f, true)
 		SelectTab("t2")
-		if inst.NowTabTargetId != "t2" {
-			t.Fatalf("NowTabTargetId = %q", inst.NowTabTargetId)
+		if inst.nowTabTargetID() != "t2" {
+			t.Fatalf("NowTabTargetId = %q", inst.nowTabTargetID())
 		}
-		if !strings.Contains(inst.NowTabWSUrl, "/devtools/page/t2") || inst.NowTab != "two" {
-			t.Fatalf("tab globals = %q / %q", inst.NowTabWSUrl, inst.NowTab)
+		if !strings.Contains(inst.NowTabWSUrl, "/devtools/page/t2") || inst.nowTab() != "two" {
+			t.Fatalf("tab globals = %q / %q", inst.NowTabWSUrl, inst.nowTab())
 		}
-		if inst.NowTabWSConn == nil || inst.NowTabSession != "sess1" {
-			t.Fatalf("tab conn/session = %v / %q", inst.NowTabWSConn != nil, inst.NowTabSession)
+		if inst.nowTabWS() == nil || inst.nowTabSession() != "sess1" {
+			t.Fatalf("tab conn/session = %v / %q", inst.nowTabWS() != nil, inst.nowTabSession())
 		}
 	})
 	t.Run("select-tab-missing", func(t *testing.T) {
 		f := brXStartFake(t)
 		inst := brXSetup(t, f, true)
 		SelectTab("nope")
-		if inst.NowTabTargetId != "t1" {
-			t.Fatalf("NowTabTargetId = %q, want t1 unchanged", inst.NowTabTargetId)
+		if inst.nowTabTargetID() != "t1" {
+			t.Fatalf("NowTabTargetId = %q, want t1 unchanged", inst.nowTabTargetID())
 		}
 	})
 	t.Run("new-tab", func(t *testing.T) {
@@ -1304,8 +1304,8 @@ func TestBrXTabOps(t *testing.T) {
 		if id != "t2" {
 			t.Fatalf("NewTab = %q", id)
 		}
-		if inst.NowTabTargetId != "t2" {
-			t.Fatalf("NewTab did not switch tab, NowTabTargetId = %q", inst.NowTabTargetId)
+		if inst.nowTabTargetID() != "t2" {
+			t.Fatalf("NewTab did not switch tab, NowTabTargetId = %q", inst.nowTabTargetID())
 		}
 	})
 	t.Run("tab-info", func(t *testing.T) {
@@ -1333,8 +1333,8 @@ func TestBrXTabOps(t *testing.T) {
 			return nil
 		})
 		NowTabClose()
-		if inst.NowTabTargetId != "t2" {
-			t.Fatalf("NowTabClose did not switch to remaining tab, NowTabTargetId = %q", inst.NowTabTargetId)
+		if inst.nowTabTargetID() != "t2" {
+			t.Fatalf("NowTabClose did not switch to remaining tab, NowTabTargetId = %q", inst.nowTabTargetID())
 		}
 	})
 }

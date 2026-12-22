@@ -24,7 +24,7 @@ func CDPMemoryForciblyPurgeJavaScriptMemory() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -37,7 +37,7 @@ func CDPMemoryForciblyPurgeJavaScriptMemory() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.forciblyPurgeJavaScriptMemory 请求失败: %w", err)
 	}
@@ -110,7 +110,7 @@ func CDPMemoryGetAllTimeSamplingProfile() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -123,7 +123,7 @@ func CDPMemoryGetAllTimeSamplingProfile() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.getAllTimeSamplingProfile 请求失败: %w", err)
 	}
@@ -204,7 +204,7 @@ func CDPMemoryGetBrowserSamplingProfile() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -217,7 +217,7 @@ func CDPMemoryGetBrowserSamplingProfile() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.getBrowserSamplingProfile 请求失败: %w", err)
 	}
@@ -298,7 +298,7 @@ func CDPMemoryGetDOMCounters() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -311,7 +311,7 @@ func CDPMemoryGetDOMCounters() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.getDOMCounters 请求失败: %w", err)
 	}
@@ -386,7 +386,7 @@ func CDPMemoryGetDOMCountersForLeakDetection() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -399,7 +399,7 @@ func CDPMemoryGetDOMCountersForLeakDetection() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.getDOMCountersForLeakDetection 请求失败: %w", err)
 	}
@@ -485,7 +485,7 @@ func CDPMemoryGetSamplingProfile() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -498,7 +498,7 @@ func CDPMemoryGetSamplingProfile() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.getSamplingProfile 请求失败: %w", err)
 	}
@@ -579,7 +579,7 @@ func CDPMemoryPrepareForLeakDetection() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -592,7 +592,7 @@ func CDPMemoryPrepareForLeakDetection() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.prepareForLeakDetection 请求失败: %w", err)
 	}
@@ -672,7 +672,7 @@ func CDPMemorySetPressureNotificationsSuppressed(suppressed bool) (string, error
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -688,7 +688,7 @@ func CDPMemorySetPressureNotificationsSuppressed(suppressed bool) (string, error
 	}`, reqID, suppressed)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.setPressureNotificationsSuppressed 请求失败: %w", err)
 	}
@@ -770,7 +770,7 @@ func CDPMemorySimulatePressureNotification(level string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -792,7 +792,7 @@ func CDPMemorySimulatePressureNotification(level string) (string, error) {
 	}`, reqID, level)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.simulatePressureNotification 请求失败: %w", err)
 	}
@@ -869,7 +869,7 @@ func CDPMemoryStartSampling(samplingInterval int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -885,7 +885,7 @@ func CDPMemoryStartSampling(samplingInterval int) (string, error) {
 	}`, reqID, samplingInterval)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.startSampling 请求失败: %w", err)
 	}
@@ -961,7 +961,7 @@ func CDPMemoryStopSampling() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -974,7 +974,7 @@ func CDPMemoryStopSampling() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Memory.stopSampling 请求失败: %w", err)
 	}

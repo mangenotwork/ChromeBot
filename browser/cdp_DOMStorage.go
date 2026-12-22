@@ -23,7 +23,7 @@ func CDPDOMStorageClear(storageId DOMStorageId) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.clear")
 	}
 	reqID := nextMsgID()
@@ -38,7 +38,7 @@ func CDPDOMStorageClear(storageId DOMStorageId) (string, error) {
 		}
 	}`, reqID, storageId.SecurityOrigin, storageId.IsLocalStorage)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 DOMStorage.clear 失败:", err)
 		return "", err
@@ -125,7 +125,7 @@ func CDPDOMStorageDisable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.disable")
 	}
 	reqID := nextMsgID()
@@ -134,7 +134,7 @@ func CDPDOMStorageDisable() (string, error) {
 		"method": "DOMStorage.disable"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 DOMStorage.disable 失败:", err)
 		return "", err
@@ -166,7 +166,7 @@ func CDPDOMStorageEnable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.enable")
 	}
 	reqID := nextMsgID()
@@ -175,7 +175,7 @@ func CDPDOMStorageEnable() (string, error) {
 		"method": "DOMStorage.enable"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 DOMStorage.enable 失败:", err)
 		return "", err
@@ -213,7 +213,7 @@ func CDPDOMStorageGetDOMStorageItems(storageId DOMStorageId) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.getDOMStorageItems")
 	}
 	reqID := nextMsgID()
@@ -228,7 +228,7 @@ func CDPDOMStorageGetDOMStorageItems(storageId DOMStorageId) (string, error) {
 		}
 	}`, reqID, storageId.SecurityOrigin, storageId.IsLocalStorage)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 DOMStorage.getDOMStorageItems 失败:", err)
 		return "", err
@@ -270,7 +270,7 @@ func CDPDOMStorageRemoveDOMStorageItem(storageId DOMStorageId, key string) (stri
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.removeDOMStorageItem")
 	}
 	reqID := nextMsgID()
@@ -286,7 +286,7 @@ func CDPDOMStorageRemoveDOMStorageItem(storageId DOMStorageId, key string) (stri
 		}
 	}`, reqID, storageId.SecurityOrigin, storageId.IsLocalStorage, key)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 DOMStorage.removeDOMStorageItem 失败:", err)
 		return "", err
@@ -329,7 +329,7 @@ func CDPDOMStorageSetDOMStorageItem(storageId DOMStorageId, key, value string) (
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 DOMStorage.setDOMStorageItem")
 	}
 	reqID := nextMsgID()
@@ -351,7 +351,7 @@ func CDPDOMStorageSetDOMStorageItem(storageId DOMStorageId, key, value string) (
 		}
 	}`, reqID, storageId.SecurityOrigin, storageId.IsLocalStorage, escapedKey, escapedValue)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 DOMStorage.setDOMStorageItem 失败:", err)
 		return "", err

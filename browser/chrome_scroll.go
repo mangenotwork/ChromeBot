@@ -72,10 +72,10 @@ func scroll(js string) (*ScrollResult, error) {
 			"returnByValue": true, // 必须：返回完整的对象结构
 			"awaitPromise":  false,
 		},
-		"sessionId": chromeInstance.NowTabSession,
+		"sessionId": chromeInstance.nowTabSession(),
 	}
 
-	err := chromeInstance.NowTabWSConn.WriteJSON(msg)
+	err := chromeInstance.nowTabWS().WriteJSON(msg)
 	if err != nil {
 		return nil, fmt.Errorf("发送滚动消息失败: %w", err)
 	}

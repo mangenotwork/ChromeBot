@@ -24,6 +24,7 @@ const (
 	MB_ICONQUESTION      = 0x00000020 // 弹窗图标：问号（增强确认感）
 	IDYES                = 6          // 返回值：用户点击了"是"
 	IDNO                 = 7          // 返回值：用户点击了"否"
+	IDOK                 = 1          // 返回值：用户点击了"确定"
 	IDCANCEL             = 2          // 取消按钮
 	IDABORT              = 3          // 中止按钮
 	IDRETRY              = 4          // 重试按钮
@@ -57,11 +58,8 @@ var (
 	messageBoxW = user32.NewProc("MessageBoxW")
 )
 
-// SystemConfirmBox 系统级确认框封装函数
-// title: 弹窗标题
-// message: 弹窗内容
-// return: true(用户点是)/false(用户点否)，error(调用API失败)
-func SystemConfirmBox(title, message string) (bool, error) {
+// confirmBoxWin32 系统级确认框的实际 Win32 实现（由 DialogUI 默认实现调用）。
+func confirmBoxWin32(title, message string) (bool, error) {
 	// 将 Go 字符串转为 Windows 要求的 UTF-16 编码
 	titleUTF16, err := syscall.UTF16PtrFromString(title)
 	if err != nil {
@@ -93,7 +91,13 @@ func SystemConfirmBox(title, message string) (bool, error) {
 	}
 }
 
-func SystemExitBox() error {
+// SystemConfirmBox 系统级确认框（经由可注入的 DialogUI，便于测试/headless）。
+func SystemConfirmBox(title, message string) (bool, error) {
+	return CurrentDialogUI().Confirm(title, message)
+}
+
+// exitBoxWin32 终止确认框的实际 Win32 实现。
+func exitBoxWin32() error {
 	// 将 Go 字符串转为 Windows 要求的 UTF-16 编码
 	titleUTF16, err := syscall.UTF16PtrFromString("是否终止ChromeBot?")
 	if err != nil {
@@ -125,7 +129,13 @@ func SystemExitBox() error {
 	return nil
 }
 
-func MessageBox(title, message string, flags uint) (int, error) {
+// SystemExitBox 终止确认框（经由可注入的 DialogUI）。
+func SystemExitBox() error {
+	return CurrentDialogUI().Exit()
+}
+
+// messageBoxWin32 通用消息框的实际 Win32 实现。
+func messageBoxWin32(title, message string, flags uint) (int, error) {
 	titleUTF16, err := syscall.UTF16PtrFromString(title)
 	if err != nil {
 		return 0, err
@@ -146,40 +156,51 @@ func MessageBox(title, message string, flags uint) (int, error) {
 	return int(ret), err
 }
 
-func TipBox(title, message string, iconType ...uint) (bool, error) {
-	// 默认使用信息图标
-	icon := iconType[0]
+// MessageBox 通用消息框（经由可注入的 DialogUI）。
+func MessageBox(title, message string, flags uint) (int, error) {
+	return CurrentDialogUI().MessageBox(title, message, flags)
+}
 
+// tipBoxWin32 单按钮提示框的实际 Win32 实现。
+func tipBoxWin32(title, message string, icon uint) (bool, error) {
 	// 显示只有一个"确定"按钮的提示框
-	_, err := MessageBox(title, message, MB_OK|uint(icon))
+	_, err := messageBoxWin32(title, message, MB_OK|uint(icon))
 	if err != nil {
 		return false, err
 	}
-
 	// 用户点击了确定/继续按钮
 	return true, nil
 }
 
-// 预定义的各种提示框函数
+// TipBox 单按钮提示框（经由可注入的 DialogUI）；省略 iconType 时默认信息图标（修复原越界 panic）。
+func TipBox(title, message string, iconType ...uint) (bool, error) {
+	icon := uint(MB_ICONINFORMATION)
+	if len(iconType) > 0 {
+		icon = iconType[0]
+	}
+	return CurrentDialogUI().Tip(title, message, icon)
+}
+
+// 预定义的各种提示框函数（均经由 DialogUI，headless/测试可替换）
 
 // InfoTipBox 信息提示框
 func InfoTipBox(message string) (bool, error) {
-	return TipBox("信息提示", message, MB_ICONINFORMATION)
+	return CurrentDialogUI().Tip("信息提示", message, MB_ICONINFORMATION)
 }
 
 // WarningTipBox 警告提示框
 func WarningTipBox(message string) (bool, error) {
-	return TipBox("警告提示", message, MB_ICONWARNING)
+	return CurrentDialogUI().Tip("警告提示", message, MB_ICONWARNING)
 }
 
 // ErrorTipBox 错误提示框
 func ErrorTipBox(message string) (bool, error) {
-	return TipBox("错误提示", message, MB_ICONERROR)
+	return CurrentDialogUI().Tip("错误提示", message, MB_ICONERROR)
 }
 
 // SuccessTipBox 成功提示框
 func SuccessTipBox(message string) (bool, error) {
-	return TipBox("成功提示", message, MB_ICONINFORMATION)
+	return CurrentDialogUI().Tip("成功提示", message, MB_ICONINFORMATION)
 }
 
 // ThreeButtonResult 三按钮对话框的返回结果

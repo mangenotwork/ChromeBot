@@ -19,22 +19,30 @@ import (
 )
 
 type ChromeProcess struct {
-	WindowSize           string          // 窗口大小
-	Proxy                string          // 代理
-	UserPath             string          // 隔离环境
-	Device               string          // 设备
-	Port                 int             // 调试端口
-	PID                  int             // 浏览器进程
-	NextID               int             // 自增消息id
-	NowTab               string          // 当前操作的tab
-	NowTabWSConn         *websocket.Conn // 当前操作的tab的websocket连接
-	NowTabTargetId       string          // 当前操作的tab的TargetId
-	NowTabWSUrl          string          // 当前操作的tab的WSUrl
-	NowTabSession        string          // 当前操作的tab的Session
-	IsNew                bool            // 是否是新隔离环境
-	CloseState           bool            // 关闭状态
-	WebSocketDebuggerUrl string          // 浏览器的debugger调试url
-	BrowserWSConn        *websocket.Conn // 当前浏览器的debugger调试WS连接
+	WindowSize string // 窗口大小
+	Proxy      string // 代理
+	UserPath   string // 隔离环境
+	Device     string // 设备
+	Port       int    // 调试端口
+	PID        int    // 浏览器进程
+	NextID     int    // 自增消息id
+	// 以下字段由 stateMu 保护，必须通过 chrome_process_state.go 的访问器读写，
+	// 禁止直接访问（并发读写会产生 data race）。
+	NowTab         string          // 当前操作的tab
+	NowTabWSConn   *websocket.Conn // 当前操作的tab的websocket连接
+	NowTabTargetId string          // 当前操作的tab的TargetId
+	NowTabSession  string          // 当前操作的tab的Session
+	CloseState     bool            // 关闭状态
+	BrowserWSConn  *websocket.Conn // 当前浏览器的debugger调试WS连接
+	// 其余可变字段（NowTabWSUrl / WebSocketDebuggerUrl / IsNew）暂未纳入 stateMu
+	// （写入点位少且均发生在初始化/切换流程中），后续可按同样方式纳入。
+	NowTabWSUrl          string // 当前操作的tab的WSUrl
+	IsNew                bool   // 是否是新隔离环境
+	WebSocketDebuggerUrl string // 浏览器的debugger调试url
+
+	// stateMu 保护上面的可变字段。持锁期间不得做 WS IO 或任何阻塞调用：
+	// 先取访问器快照，再在锁外使用。
+	stateMu sync.RWMutex
 }
 
 var (
@@ -86,7 +94,7 @@ func GetNowTabSession() string {
 		fmt.Println("[Chrome]未初始化")
 		return ""
 	}
-	return inst.NowTabSession
+	return inst.nowTabSession()
 }
 
 func getAvailablePort() int {
@@ -165,7 +173,7 @@ func Close() error {
 		return nil
 	}
 
-	inst.CloseState = true
+	inst.setCloseState(true)
 	pid := inst.PID
 
 	utils.Debug("关闭WS连接")

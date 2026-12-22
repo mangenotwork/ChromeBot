@@ -1,27 +1,27 @@
 ﻿# ChromeBot coverage summary
 
-Generated: 2026-12-21 13:57:15
+Generated: 2026-12-22 10:13:09
 
 ## Totals
 
 | Statements | Covered | Coverage |
 |---:|---:|---:|
-| 22625 | 16713 | 73.9% |
+| 22728 | 16984 | 74.7% |
 
 ## By package
 
 | Package | Statements | Covered | Coverage |
 |---|---:|---:|---:|
-| browser | 15613 | 10726 | 68.7% |
+| browser | 15678 | 10905 | 69.6% |
 | cmd | 26 | 18 | 69.2% |
 | dsl/ast | 127 | 127 | 100% |
-| dsl/builtins | 2673 | 2125 | 79.5% |
+| dsl/builtins | 2673 | 2155 | 80.6% |
 | dsl/interpreter | 1019 | 984 | 96.6% |
 | dsl/lexer | 221 | 215 | 97.3% |
 | dsl/parser | 1031 | 941 | 91.3% |
 | global | 201 | 187 | 93% |
 | helper/excel | 405 | 384 | 94.8% |
-| internal/host | 541 | 294 | 54.3% |
+| internal/host | 579 | 356 | 61.5% |
 | internal/httpclient | 39 | 39 | 100% |
 | runner | 363 | 318 | 87.6% |
 | utils | 366 | 355 | 97% |
@@ -31,71 +31,71 @@ Generated: 2026-12-21 13:57:15
 | File | Statements | Covered | Coverage |
 |---|---:|---:|---:|
 | browser/cdp_EventBreakpoints.go | 97 | 0 | 0% |
-| internal/host/dialog_box.go | 172 | 5 | 2.9% |
+| internal/host/dialog_box.go | 173 | 6 | 3.5% |
 | browser/cdp_DOMSnapshot.go | 425 | 63 | 14.8% |
-| internal/host/system_box.go | 80 | 12 | 15% |
 | browser/cdp_browser.go | 562 | 119 | 21.2% |
 | dsl/builtins/chrome_cdp.go | 270 | 72 | 26.7% |
-| browser/chrome_process.go | 115 | 41 | 35.7% |
-| browser/chrome_bin_find.go | 99 | 38 | 38.4% |
-| browser/chrome_init.go | 170 | 66 | 38.8% |
+| browser/chrome_process.go | 115 | 49 | 42.6% |
 | dsl/builtins/chrome_cdpfn.go | 65 | 28 | 43.1% |
 | runner/base.go | 37 | 16 | 43.2% |
+| internal/host/system_box.go | 86 | 47 | 54.7% |
 | browser/cdp_Emulation.go | 591 | 325 | 55% |
 | browser/cdp_Fetch.go | 348 | 207 | 59.5% |
 | browser/cdp_CacheStorage.go | 141 | 84 | 59.6% |
 | browser/cdp_css.go | 880 | 545 | 61.9% |
-| dsl/builtins/system.go | 82 | 53 | 64.6% |
 | browser/cdp_debugger.go | 772 | 510 | 66.1% |
-| browser/chrome_tab_conn.go | 251 | 168 | 66.9% |
+| browser/chrome_init.go | 170 | 114 | 67.1% |
 | browser/cdp_DOMDebugger.go | 196 | 135 | 68.9% |
 | cmd/main.go | 26 | 18 | 69.2% |
 | browser/cdp_Page.go | 1340 | 931 | 69.5% |
 | global/base.go | 33 | 23 | 69.7% |
 | browser/cdp_DOMStorage.go | 157 | 110 | 70.1% |
+| browser/chrome_tab_conn.go | 253 | 180 | 71.1% |
 | browser/cdp_Memory.go | 300 | 216 | 72% |
 | browser/cdp_io.go | 62 | 45 | 72.6% |
 | browser/cdp_target.go | 275 | 200 | 72.7% |
 | dsl/builtins/chrome_fn.go | 197 | 146 | 74.1% |
-| browser/chrome_tab.go | 190 | 144 | 75.8% |
 | browser/cdp_Overlay.go | 734 | 564 | 76.8% |
 | browser/cdp_Storage.go | 975 | 751 | 77% |
 | browser/cdp_WebAuthn.go | 363 | 281 | 77.4% |
-| browser/cdp_PWA.go | 196 | 152 | 77.6% |
 | browser/cdp_IndexedDB.go | 254 | 197 | 77.6% |
+| browser/cdp_PWA.go | 196 | 152 | 77.6% |
 | browser/cdp_Extensions.go | 327 | 254 | 77.7% |
-| browser/cdp_Runtime.go | 623 | 485 | 77.8% |
-| browser/cdp_Security.go | 81 | 63 | 77.8% |
-| browser/cdp_Performance.go | 81 | 63 | 77.8% |
-| browser/cdp_log.go | 135 | 105 | 77.8% |
 | browser/cdp_FileSystem.go | 27 | 21 | 77.8% |
+| browser/cdp_Security.go | 81 | 63 | 77.8% |
+| browser/cdp_Media.go | 54 | 42 | 77.8% |
+| browser/cdp_Inspector.go | 54 | 42 | 77.8% |
+| browser/cdp_Runtime.go | 623 | 485 | 77.8% |
+| browser/cdp_Performance.go | 81 | 63 | 77.8% |
+| browser/cdp_PerformanceTimeline.go | 27 | 21 | 77.8% |
 | browser/cdp_Preload.go | 54 | 42 | 77.8% |
 | browser/cdp_Profiler.go | 243 | 189 | 77.8% |
-| browser/cdp_sysinfo.go | 72 | 56 | 77.8% |
-| browser/cdp_HeadlessExperimental.go | 27 | 21 | 77.8% |
-| browser/cdp_Media.go | 54 | 42 | 77.8% |
-| browser/cdp_Tethering.go | 54 | 42 | 77.8% |
-| browser/cdp_WebAudio.go | 81 | 63 | 77.8% |
-| browser/chrome_page.go | 27 | 21 | 77.8% |
 | browser/cdp_BackgroundService.go | 108 | 84 | 77.8% |
+| browser/cdp_WebAudio.go | 81 | 63 | 77.8% |
 | browser/cdp_Tracing.go | 162 | 126 | 77.8% |
-| browser/cdp_HeapProfiler.go | 324 | 252 | 77.8% |
-| browser/cdp_PerformanceTimeline.go | 27 | 21 | 77.8% |
-| browser/cdp_Inspector.go | 54 | 42 | 77.8% |
+| browser/cdp_sysinfo.go | 72 | 56 | 77.8% |
+| browser/cdp_Tethering.go | 54 | 42 | 77.8% |
+| browser/chrome_page.go | 27 | 21 | 77.8% |
+| browser/cdp_log.go | 135 | 105 | 77.8% |
 | browser/cdp_Input.go | 270 | 210 | 77.8% |
+| browser/cdp_HeapProfiler.go | 324 | 252 | 77.8% |
+| browser/cdp_HeadlessExperimental.go | 27 | 21 | 77.8% |
 | browser/cdp_LayerTree.go | 244 | 190 | 77.9% |
 | browser/cdp_DOM.go | 763 | 596 | 78.1% |
 | browser/cdp_Network.go | 1027 | 803 | 78.2% |
 | browser/cdp_ServiceWorker.go | 333 | 261 | 78.4% |
 | browser/chrome_click.go | 39 | 31 | 79.5% |
 | browser/cdp_FedCm.go | 211 | 168 | 79.6% |
+| browser/chrome_tab.go | 208 | 167 | 80.3% |
 | browser/chrome_xpath.go | 41 | 33 | 80.5% |
 | browser/chrome_check.go | 31 | 25 | 80.6% |
 | browser/chrome_req.go | 26 | 21 | 80.8% |
 | browser/chrome_screenshot.go | 86 | 71 | 82.6% |
 | browser/chrome_input.go | 29 | 24 | 82.8% |
-| dsl/builtins/chrome.go | 378 | 315 | 83.3% |
+| browser/chrome_bin_find.go | 108 | 90 | 83.3% |
 | browser/local_record.go | 91 | 76 | 83.5% |
+| dsl/builtins/chrome.go | 378 | 316 | 83.6% |
+| internal/host/ui.go | 31 | 26 | 83.9% |
 | dsl/builtins/str.go | 351 | 298 | 84.9% |
 | runner/runScript.go | 54 | 46 | 85.2% |
 | browser/chrome_html.go | 75 | 64 | 85.3% |
@@ -127,13 +127,15 @@ Generated: 2026-12-21 13:57:15
 | dsl/interpreter/builtin_fn.go | 197 | 192 | 97.5% |
 | internal/host/file.go | 197 | 194 | 98.5% |
 | utils/validate_xpath.go | 81 | 80 | 98.8% |
-| internal/httpclient/rest.go | 39 | 39 | 100% |
 | internal/host/network.go | 1 | 1 | 100% |
-| dsl/builtins/builtins.go | 19 | 19 | 100% |
 | dsl/ast/ast.go | 112 | 112 | 100% |
 | dsl/builtins/math.go | 16 | 16 | 100% |
-| global/cron.go | 82 | 82 | 100% |
-| dsl/interpreter/base_fn.go | 140 | 140 | 100% |
-| dsl/interpreter/interactive.go | 84 | 84 | 100% |
+| internal/httpclient/rest.go | 39 | 39 | 100% |
+| dsl/builtins/system.go | 82 | 82 | 100% |
+| browser/chrome_process_state.go | 36 | 36 | 100% |
 | dsl/ast/ast_interactive.go | 15 | 15 | 100% |
+| dsl/interpreter/interactive.go | 84 | 84 | 100% |
+| dsl/interpreter/base_fn.go | 140 | 140 | 100% |
+| global/cron.go | 82 | 82 | 100% |
+| dsl/builtins/builtins.go | 19 | 19 | 100% |
 

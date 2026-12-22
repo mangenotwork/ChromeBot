@@ -26,7 +26,7 @@ func CDPEmulationClearDeviceMetricsOverride() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -39,7 +39,7 @@ func CDPEmulationClearDeviceMetricsOverride() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 clearDeviceMetricsOverride 请求失败: %w", err)
 	}
@@ -95,7 +95,7 @@ func CDPEmulationClearGeolocationOverride() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -108,7 +108,7 @@ func CDPEmulationClearGeolocationOverride() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 clearGeolocationOverride 请求失败: %w", err)
 	}
@@ -164,7 +164,7 @@ func CDPEmulationClearIdleOverride() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -177,7 +177,7 @@ func CDPEmulationClearIdleOverride() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 clearIdleOverride 请求失败: %w", err)
 	}
@@ -235,7 +235,7 @@ func CDPEmulationSetCPUThrottlingRate(rate float64) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -259,7 +259,7 @@ func CDPEmulationSetCPUThrottlingRate(rate float64) (string, error) {
 	}`, reqID, rate)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setCPUThrottlingRate 请求失败: %w", err)
 	}
@@ -800,7 +800,7 @@ func CDPEmulationSetDefaultBackgroundColorOverride(params string) (string, error
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -812,7 +812,7 @@ func CDPEmulationSetDefaultBackgroundColorOverride(params string) (string, error
 		"params": %s
 	}`, reqID, params)
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setDefaultBackgroundColorOverride 请求失败: %w", err)
 	}
@@ -874,7 +874,7 @@ func CDPEmulationSetDeviceMetricsOverride(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 	reqID := nextMsgID()
@@ -883,7 +883,7 @@ func CDPEmulationSetDeviceMetricsOverride(params string) (string, error) {
 		"method": "Emulation.setDeviceMetricsOverride",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setDeviceMetricsOverride 请求失败: %w", err)
 	}
@@ -938,7 +938,7 @@ func CDPEmulationSetEmulatedMedia(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -948,7 +948,7 @@ func CDPEmulationSetEmulatedMedia(params string) (string, error) {
 		"method": "Emulation.setEmulatedMedia",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setEmulatedMedia 请求失败: %w", err)
 	}
@@ -1003,7 +1003,7 @@ func CDPEmulationSetEmulatedOSTextScale(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1013,7 +1013,7 @@ func CDPEmulationSetEmulatedOSTextScale(params string) (string, error) {
 		"method": "Emulation.setEmulatedOSTextScale",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setEmulatedOSTextScale 请求失败: %w", err)
 	}
@@ -1077,7 +1077,7 @@ func CDPEmulationSetEmulatedVisionDeficiency(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1089,7 +1089,7 @@ func CDPEmulationSetEmulatedVisionDeficiency(params string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setEmulatedVisionDeficiency 请求失败: %w", err)
 	}
@@ -1155,7 +1155,7 @@ func CDPEmulationSetGeolocationOverride(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1169,7 +1169,7 @@ func CDPEmulationSetGeolocationOverride(params string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setGeolocationOverride 请求失败: %w", err)
 	}
@@ -1231,7 +1231,7 @@ func CDPEmulationSetIdleOverride(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1241,7 +1241,7 @@ func CDPEmulationSetIdleOverride(params string) (string, error) {
 		"method": "Emulation.setIdleOverride",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setIdleOverride 请求失败: %w", err)
 	}
@@ -1302,7 +1302,7 @@ func CDPEmulationSetScriptExecutionDisabled(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1312,7 +1312,7 @@ func CDPEmulationSetScriptExecutionDisabled(params string) (string, error) {
 		"method": "Emulation.setScriptExecutionDisabled",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setScriptExecutionDisabled 请求失败: %w", err)
 	}
@@ -1381,7 +1381,7 @@ func CDPEmulationSetTimezoneOverride(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1394,7 +1394,7 @@ func CDPEmulationSetTimezoneOverride(params string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setTimezoneOverride 请求失败: %w", err)
 	}
@@ -1456,7 +1456,7 @@ func CDPEmulationSetTouchEmulationEnabled(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1466,7 +1466,7 @@ func CDPEmulationSetTouchEmulationEnabled(params string) (string, error) {
 		"method": "Emulation.setTouchEmulationEnabled",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setTouchEmulationEnabled 请求失败: %w", err)
 	}
@@ -1525,7 +1525,7 @@ func CDPEmulationSetUserAgentOverride(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1537,7 +1537,7 @@ func CDPEmulationSetUserAgentOverride(params string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setUserAgentOverride 请求失败: %w", err)
 	}

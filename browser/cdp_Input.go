@@ -24,7 +24,7 @@ func CDPInputCancelDragging() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -37,7 +37,7 @@ func CDPInputCancelDragging() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 cancelDragging 请求失败: %w", err)
 	}
@@ -142,7 +142,7 @@ func CDPInputDispatchKeyEvent(params map[string]interface{}) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -156,7 +156,7 @@ func CDPInputDispatchKeyEvent(params map[string]interface{}) (string, error) {
 	}`, reqID, utils.MapToJson(params))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 dispatchKeyEvent 请求失败: %w", err)
 	}
@@ -333,7 +333,7 @@ func CDPInputDispatchMouseEvent(params map[string]interface{}) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -347,7 +347,7 @@ func CDPInputDispatchMouseEvent(params map[string]interface{}) (string, error) {
 	}`, reqID, utils.MapToJson(params))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 dispatchMouseEvent 请求失败: %w", err)
 	}
@@ -581,7 +581,7 @@ func CDPInputDispatchTouchEvent(params map[string]interface{}) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -595,7 +595,7 @@ func CDPInputDispatchTouchEvent(params map[string]interface{}) (string, error) {
 	}`, reqID, utils.MapToJson(params))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 dispatchTouchEvent 请求失败: %w", err)
 	}
@@ -838,7 +838,7 @@ func CDPInputSetIgnoreInputEvents(ignore bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -854,7 +854,7 @@ func CDPInputSetIgnoreInputEvents(ignore bool) (string, error) {
 	}`, reqID, ignore)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setIgnoreInputEvents 请求失败: %w", err)
 	}
@@ -1050,7 +1050,7 @@ func CDPInputDispatchDragEvent(params map[string]interface{}) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1064,7 +1064,7 @@ func CDPInputDispatchDragEvent(params map[string]interface{}) (string, error) {
 	}`, reqID, utils.MapToJson(params))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 dispatchDragEvent 请求失败: %w", err)
 	}
@@ -1351,7 +1351,7 @@ func CDPInputEmulateTouchFromMouseEvent(params map[string]interface{}) (string, 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1365,7 +1365,7 @@ func CDPInputEmulateTouchFromMouseEvent(params map[string]interface{}) (string, 
 	}`, reqID, utils.MapToJson(params))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 emulateTouchFromMouseEvent 请求失败: %w", err)
 	}
@@ -1715,7 +1715,7 @@ func CDPInputImeSetComposition(params map[string]interface{}) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1729,7 +1729,7 @@ func CDPInputImeSetComposition(params map[string]interface{}) (string, error) {
 	}`, reqID, utils.MapToJson(params))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 imeSetComposition 请求失败: %w", err)
 	}
@@ -2089,7 +2089,7 @@ func CDPInputInsertText(params map[string]interface{}) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2103,7 +2103,7 @@ func CDPInputInsertText(params map[string]interface{}) (string, error) {
 	}`, reqID, utils.MapToJson(params))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 insertText 请求失败: %w", err)
 	}
@@ -2390,7 +2390,7 @@ func CDPInputSetInterceptDrags(enabled bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2406,7 +2406,7 @@ func CDPInputSetInterceptDrags(enabled bool) (string, error) {
 	}`, reqID, enabled)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setInterceptDrags 请求失败: %w", err)
 	}

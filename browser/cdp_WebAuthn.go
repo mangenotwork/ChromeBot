@@ -25,7 +25,7 @@ func CDPWebAuthnAddCredential(credential interface{}) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -47,7 +47,7 @@ func CDPWebAuthnAddCredential(credential interface{}) (string, error) {
 	}`, reqID, string(credentialBytes))
 
 	// 发送WebSocket请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.addCredential 请求失败: %w", err)
 	}
@@ -153,7 +153,7 @@ func CDPWebAuthnAddVirtualAuthenticator(options interface{}) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -175,7 +175,7 @@ func CDPWebAuthnAddVirtualAuthenticator(options interface{}) (string, error) {
 	}`, reqID, string(optBytes))
 
 	// 发送WebSocket请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.addVirtualAuthenticator 请求失败: %w", err)
 	}
@@ -279,7 +279,7 @@ func CDPWebAuthnClearCredentials() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -292,7 +292,7 @@ func CDPWebAuthnClearCredentials() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.clearCredentials 请求失败: %w", err)
 	}
@@ -381,7 +381,7 @@ func CDPWebAuthnDisable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -394,7 +394,7 @@ func CDPWebAuthnDisable() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.disable 请求失败: %w", err)
 	}
@@ -483,7 +483,7 @@ func CDPWebAuthnEnable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -496,7 +496,7 @@ func CDPWebAuthnEnable() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.enable 请求失败: %w", err)
 	}
@@ -587,7 +587,7 @@ func CDPWebAuthnGetCredential(credentialId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -603,7 +603,7 @@ func CDPWebAuthnGetCredential(credentialId string) (string, error) {
 	}`, reqID, credentialId)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.getCredential 请求失败: %w", err)
 	}
@@ -693,7 +693,7 @@ func CDPWebAuthnGetCredentials() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -706,7 +706,7 @@ func CDPWebAuthnGetCredentials() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.getCredentials 请求失败: %w", err)
 	}
@@ -797,7 +797,7 @@ func CDPWebAuthnRemoveCredential(credentialId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -813,7 +813,7 @@ func CDPWebAuthnRemoveCredential(credentialId string) (string, error) {
 	}`, reqID, credentialId)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.removeCredential 请求失败: %w", err)
 	}
@@ -906,7 +906,7 @@ func CDPWebAuthnRemoveVirtualAuthenticator(authenticatorId string) (string, erro
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -922,7 +922,7 @@ func CDPWebAuthnRemoveVirtualAuthenticator(authenticatorId string) (string, erro
 	}`, reqID, authenticatorId)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.removeVirtualAuthenticator 请求失败: %w", err)
 	}
@@ -1018,7 +1018,7 @@ func CDPWebAuthnSetAutomaticPresenceSimulation(authenticatorId string, enabled b
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1035,7 +1035,7 @@ func CDPWebAuthnSetAutomaticPresenceSimulation(authenticatorId string, enabled b
 	}`, reqID, authenticatorId, enabled)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.setAutomaticPresenceSimulation 请求失败: %w", err)
 	}
@@ -1128,7 +1128,7 @@ func CDPWebAuthnSetCredentialProperties(credentialId string, properties interfac
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1151,7 +1151,7 @@ func CDPWebAuthnSetCredentialProperties(credentialId string, properties interfac
 	}`, reqID, credentialId, string(propBytes))
 
 	// 发送WebSocket请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.setCredentialProperties 请求失败: %w", err)
 	}
@@ -1253,7 +1253,7 @@ func CDPWebAuthnSetResponseOverrideBits(authenticatorId string, bits interface{}
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1276,7 +1276,7 @@ func CDPWebAuthnSetResponseOverrideBits(authenticatorId string, bits interface{}
 	}`, reqID, authenticatorId, string(bitsBytes))
 
 	// 发送WebSocket请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.setResponseOverrideBits 请求失败: %w", err)
 	}
@@ -1377,7 +1377,7 @@ func CDPWebAuthnSetUserVerified(authenticatorId string, isUserVerified bool) (st
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1394,7 +1394,7 @@ func CDPWebAuthnSetUserVerified(authenticatorId string, isUserVerified bool) (st
 	}`, reqID, authenticatorId, isUserVerified)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 WebAuthn.setUserVerified 请求失败: %w", err)
 	}

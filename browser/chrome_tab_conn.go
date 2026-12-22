@@ -13,6 +13,10 @@ import (
 	gt "github.com/mangenotwork/gathertool"
 )
 
+// getFirstTabWsFunc 是 GetFirstTabWs 的可注入 seam：默认行为不变，
+// 测试可用 fake 模拟“首次失败、重试后成功”的初始化路径。
+var getFirstTabWsFunc = GetFirstTabWs
+
 // DefaultNowTab 默认当前交互Tab
 // isOP 是否是操作， 点击，输入，截图
 // 失败时返回 false（不再 os.Exit/弹阻塞框），由上层判断是否继续。
@@ -28,7 +32,7 @@ func DefaultNowTab(isOP bool) bool {
 		CheckTab() // 检查当前操作是tab是否被意外丢失
 	}
 
-	if inst.NowTabWSConn != nil {
+	if inst.nowTabWS() != nil {
 		fmt.Println("[Chrome]获取浏览器tab页聚焦")
 		return true
 	}
@@ -41,14 +45,14 @@ func DefaultNowTab(isOP bool) bool {
 	retryTimes := 4
 	firstTabWsOK := false
 
-	targetId, webSocketDebuggerUrl, err := GetFirstTabWs()
+	targetId, webSocketDebuggerUrl, err := getFirstTabWsFunc()
 	if err != nil {
 		log.Println("[Chrome] 初始化失败 err = ", err)
 		for i := 0; i < retryTimes; i++ {
 			_ = Close()
 			ChromeInit(windowSize, proxy, userPath, device, isNew)
 			var newErr error
-			targetId, webSocketDebuggerUrl, newErr = GetFirstTabWs()
+			targetId, webSocketDebuggerUrl, newErr = getFirstTabWsFunc()
 			if newErr == nil {
 				firstTabWsOK = true
 				break
@@ -66,7 +70,7 @@ func DefaultNowTab(isOP bool) bool {
 		fmt.Println("[Chrome] 初始化后实例为空, 当前操作终止")
 		return false
 	}
-	inst.NowTabTargetId = targetId
+	inst.setNowTabTargetID(targetId)
 	inst.NowTabWSUrl = webSocketDebuggerUrl
 
 	// 默认第一个Tab,并连接Chrome DevTools WebSocket
@@ -75,7 +79,7 @@ func DefaultNowTab(isOP bool) bool {
 		fmt.Println("[Chrome] 默认连接第一个Tab出现错误, err : ", err)
 		return false
 	}
-	inst.NowTabWSConn = wsConn
+	inst.setNowTabWS(wsConn)
 
 	session, err := GetSession()
 	if err != nil {
@@ -83,7 +87,7 @@ func DefaultNowTab(isOP bool) bool {
 		return false
 	}
 	utils.Debug("获取到 session = ", session)
-	inst.NowTabSession = session
+	inst.setNowTabSession(session)
 
 	// 启动页面监听
 	err = PageEnable()
@@ -128,7 +132,7 @@ func ConnTab() (*websocket.Conn, error) {
 			case <-ConnTabDone:
 				fmt.Println("[Chrome] ws 连接收到结束....")
 
-				if inst.CloseState {
+				if inst.closeState() {
 					_ = conn.Close()
 					return
 				}
@@ -151,7 +155,7 @@ func ConnTab() (*websocket.Conn, error) {
 
 					} else {
 						log.Println("控制谷歌似乎断开了 p = ", inst.Port, " ,err = ", err)
-						inst.NowTabWSConn = nil
+						inst.setNowTabWS(nil)
 
 						// 检查4次
 						for i := 0; i < 4; i++ {
@@ -313,10 +317,10 @@ func GetFirstTabWs() (string, string, error) {
 	}
 	// title 缺失只影响展示，不阻断初始化
 	if title, titleErr := getJSONStringField(dataMap, "title"); titleErr == nil {
-		inst.NowTab = title
+		inst.setNowTab(title)
 	} else {
 		utils.Debug("[Chrome] tab title 不可用: ", titleErr)
-		inst.NowTab = ""
+		inst.setNowTab("")
 	}
 
 	utils.Debugf("ws url %s", webSocketDebuggerUrl)
@@ -336,7 +340,9 @@ func attachToTarget() (string, error) {
 	if inst == nil {
 		return "", fmt.Errorf("浏览器未初始化")
 	}
-	if inst.NowTabWSConn == nil {
+	// 先取连接快照，锁外做 WS 写，避免持有 stateMu 阻塞。
+	conn := inst.nowTabWS()
+	if conn == nil {
 		return "", fmt.Errorf("当前tab连接未建立")
 	}
 
@@ -348,8 +354,8 @@ func attachToTarget() (string, error) {
 	       "targetId": "%s",
         	"flatten": true
 	   }
-	}`, reqID, inst.NowTabTargetId)
-	err := inst.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	}`, reqID, inst.nowTabTargetID())
+	err := conn.WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("[Chrome]发送消息失败:", err)
 		return "", fmt.Errorf("发送消息失败")
@@ -404,7 +410,9 @@ func activateTarget() (string, error) {
 	if inst == nil {
 		return "", fmt.Errorf("浏览器未初始化")
 	}
-	if inst.NowTabWSConn == nil {
+	// 先取连接快照，锁外做 WS 写，避免持有 stateMu 阻塞。
+	conn := inst.nowTabWS()
+	if conn == nil {
 		return "", fmt.Errorf("当前tab连接未建立")
 	}
 
@@ -416,8 +424,8 @@ func activateTarget() (string, error) {
 	       "targetId": "%s",
         	"flatten": true
 	   }
-	}`, reqID, inst.NowTabTargetId)
-	err := inst.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	}`, reqID, inst.nowTabTargetID())
+	err := conn.WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("[Chrome]发送消息失败:", err)
 		return "", fmt.Errorf("发送消息失败")

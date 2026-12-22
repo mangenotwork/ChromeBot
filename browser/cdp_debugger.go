@@ -29,7 +29,7 @@ func CDPDebuggerContinueToLocation(scriptId string, lineNumber, columnNumber int
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -68,7 +68,7 @@ func CDPDebuggerContinueToLocation(scriptId string, lineNumber, columnNumber int
 	}`, reqID, locationJSON)
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 continueToLocation 请求失败: %w", err)
 	}
@@ -117,7 +117,7 @@ func CDPDebuggerDisable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -130,7 +130,7 @@ func CDPDebuggerDisable() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 disable 请求失败: %w", err)
 	}
@@ -181,7 +181,7 @@ func CDPDebuggerEnable(maxScriptsCacheSize int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -204,7 +204,7 @@ func CDPDebuggerEnable(maxScriptsCacheSize int) (string, error) {
 	}())
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 enable 请求失败: %w", err)
 	}
@@ -265,7 +265,7 @@ func CDPDebuggerEvaluateOnCallFrame(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -279,7 +279,7 @@ func CDPDebuggerEvaluateOnCallFrame(params string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 evaluateOnCallFrame 请求失败: %w", err)
 	}
@@ -343,7 +343,7 @@ func CDPDebuggerGetPossibleBreakpoints(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 	reqID := nextMsgID()
@@ -352,7 +352,7 @@ func CDPDebuggerGetPossibleBreakpoints(params string) (string, error) {
 		"method": "Debugger.getPossibleBreakpoints",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getPossibleBreakpoints 请求失败: %w", err)
 	}
@@ -407,7 +407,7 @@ func CDPDebuggerGetScriptSource(scriptId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -428,7 +428,7 @@ func CDPDebuggerGetScriptSource(scriptId string) (string, error) {
 	}`, reqID, scriptId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getScriptSource 请求失败: %w", err)
 	}
@@ -507,7 +507,7 @@ func CDPDebuggerPause() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -520,7 +520,7 @@ func CDPDebuggerPause() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 pause 请求失败: %w", err)
 	}
@@ -578,7 +578,7 @@ func CDPDebuggerRestartFrame(callFrameId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -600,7 +600,7 @@ func CDPDebuggerRestartFrame(callFrameId string) (string, error) {
 	}`, reqID, callFrameId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 restartFrame 请求失败: %w", err)
 	}
@@ -658,7 +658,7 @@ func CDPDebuggerResume(terminateOnResume bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -674,7 +674,7 @@ func CDPDebuggerResume(terminateOnResume bool) (string, error) {
 	}`, reqID, terminateOnResume)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 resume 请求失败: %w", err)
 	}
@@ -735,7 +735,7 @@ func CDPDebuggerSearchInContent(scriptId, query string, caseSensitive, isRegex b
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -767,7 +767,7 @@ func CDPDebuggerSearchInContent(scriptId, query string, caseSensitive, isRegex b
 	}`, reqID, scriptId, escapedQuery, caseSensitive, isRegex)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 searchInContent 请求失败: %w", err)
 	}
@@ -1122,7 +1122,7 @@ func CDPDebuggerSetAsyncCallStackDepth(maxDepth int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1143,7 +1143,7 @@ func CDPDebuggerSetAsyncCallStackDepth(maxDepth int) (string, error) {
 	}`, reqID, maxDepth)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setAsyncCallStackDepth 请求失败: %w", err)
 	}
@@ -1204,7 +1204,7 @@ func CDPDebuggerSetBreakpoint(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 	reqID := nextMsgID()
@@ -1216,7 +1216,7 @@ func CDPDebuggerSetBreakpoint(params string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setBreakpoint 请求失败: %w", err)
 	}
@@ -1279,7 +1279,7 @@ func CDPDebuggerSetBreakpointByUrl(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1289,7 +1289,7 @@ func CDPDebuggerSetBreakpointByUrl(params string) (string, error) {
 		"method": "Debugger.setBreakpointByUrl",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setBreakpointByUrl 请求失败: %w", err)
 	}
@@ -1345,7 +1345,7 @@ func CDPDebuggerSetBreakpointsActive(active bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1361,7 +1361,7 @@ func CDPDebuggerSetBreakpointsActive(active bool) (string, error) {
 	}`, reqID, active)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setBreakpointsActive 请求失败: %w", err)
 	}
@@ -1421,7 +1421,7 @@ func CDPDebuggerSetInstrumentationBreakpoint(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 	reqID := nextMsgID()
@@ -1430,7 +1430,7 @@ func CDPDebuggerSetInstrumentationBreakpoint(params string) (string, error) {
 		"method": "Debugger.setInstrumentationBreakpoint",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setInstrumentationBreakpoint 请求失败: %w", err)
 	}
@@ -1489,7 +1489,7 @@ func CDPDebuggerSetPauseOnExceptions(state string) error {
 	if !DefaultBrowserWS() {
 		return fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1517,7 +1517,7 @@ func CDPDebuggerSetPauseOnExceptions(state string) error {
 	}`, reqID, state)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return fmt.Errorf("发送 setPauseOnExceptions 请求失败: %w", err)
 	}
@@ -1577,7 +1577,7 @@ func CDPDebuggerSetScriptSource(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 	reqID := nextMsgID()
@@ -1586,7 +1586,7 @@ func CDPDebuggerSetScriptSource(params string) (string, error) {
 		"method": "Debugger.setScriptSource",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setScriptSource 请求失败: %w", err)
 	}
@@ -1644,7 +1644,7 @@ func CDPDebuggerSetSkipAllPauses(skip bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1660,7 +1660,7 @@ func CDPDebuggerSetSkipAllPauses(skip bool) (string, error) {
 	}`, reqID, skip)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setSkipAllPauses 请求失败: %w", err)
 	}
@@ -1721,7 +1721,7 @@ func CDPDebuggerSetVariableValue(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 	reqID := nextMsgID()
@@ -1732,7 +1732,7 @@ func CDPDebuggerSetVariableValue(params string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setVariableValue 请求失败: %w", err)
 	}
@@ -1790,7 +1790,7 @@ func CDPDebuggerStepInto(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1804,7 +1804,7 @@ func CDPDebuggerStepInto(params string) (string, error) {
 		}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 stepInto 请求失败: %w", err)
 	}
@@ -1860,7 +1860,7 @@ func CDPDebuggerStepOut() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1873,7 +1873,7 @@ func CDPDebuggerStepOut() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 stepOut 请求失败: %w", err)
 	}
@@ -1929,7 +1929,7 @@ func CDPDebuggerStepOver() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1942,7 +1942,7 @@ func CDPDebuggerStepOver() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 stepOver 请求失败: %w", err)
 	}
@@ -2000,7 +2000,7 @@ func CDPDebuggerDisassembleWasmModule(scriptId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2021,7 +2021,7 @@ func CDPDebuggerDisassembleWasmModule(scriptId string) (string, error) {
 	}`, reqID, scriptId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 disassembleWasmModule 请求失败: %w", err)
 	}
@@ -2079,7 +2079,7 @@ func CDPDebuggerGetStackTrace(stackTraceId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 	if stackTraceId == "" {
@@ -2096,7 +2096,7 @@ func CDPDebuggerGetStackTrace(stackTraceId string) (string, error) {
 	}`, reqID, stackTraceId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getStackTrace 请求失败: %w", err)
 	}

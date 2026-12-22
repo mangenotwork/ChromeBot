@@ -22,8 +22,8 @@ func OpenUrl(url string) (string, error) {
 	      "url": "%s"
 	  },
 		"sessionId":"%s"
-	}`, reqID, utils.FixURLProtocol(url), chromeInstance.NowTabSession)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	}`, reqID, utils.FixURLProtocol(url), chromeInstance.nowTabSession())
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送消息失败:", err)
 		return "", fmt.Errorf("发送消息失败")

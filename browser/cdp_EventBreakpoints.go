@@ -32,7 +32,7 @@ func EventBreakpointsDisable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -50,7 +50,7 @@ func EventBreakpointsDisable() (string, error) {
 	log.Printf("[DEBUG] 发送 CDP 消息: %s", message)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 EventBreakpoints.disable 请求失败: %w", err)
 	}
@@ -123,7 +123,7 @@ func EventBreakpointsRemoveInstrumentationBreakpoint(eventName string) (string, 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -143,7 +143,7 @@ func EventBreakpointsRemoveInstrumentationBreakpoint(eventName string) (string, 
 	log.Printf("[DEBUG] 发送 CDP 消息: %s", message)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 EventBreakpoints.removeInstrumentationBreakpoint 请求失败: %w", err)
 	}
@@ -218,7 +218,7 @@ func EventBreakpointsSetInstrumentationBreakpoint(eventName string) (string, err
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -238,7 +238,7 @@ func EventBreakpointsSetInstrumentationBreakpoint(eventName string) (string, err
 	log.Printf("[DEBUG] 发送 CDP 消息: %s", message)
 
 	// 发送WebSocket请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 EventBreakpoints.setInstrumentationBreakpoint 请求失败: %w", err)
 	}

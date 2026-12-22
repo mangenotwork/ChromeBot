@@ -129,11 +129,11 @@ func hpXResetGlobals(t *testing.T) {
 	oldInst := chromeInstance
 	oldInit := isInitialized
 	t.Cleanup(func() {
-		if chromeInstance != nil && chromeInstance.BrowserWSConn != nil {
-			_ = chromeInstance.BrowserWSConn.Close()
+		if chromeInstance != nil && chromeInstance.browserWS() != nil {
+			_ = chromeInstance.browserWS().Close()
 		}
-		if chromeInstance != nil && chromeInstance.NowTabWSConn != nil {
-			_ = chromeInstance.NowTabWSConn.Close()
+		if chromeInstance != nil && chromeInstance.nowTabWS() != nil {
+			_ = chromeInstance.nowTabWS().Close()
 		}
 		chromeInstance = oldInst
 		isInitialized = oldInit
@@ -160,7 +160,7 @@ func TestHpFakeBrowserWS(t *testing.T) {
 	if ok := DefaultBrowserWS(); !ok {
 		t.Fatalf("DefaultBrowserWS() = false, 期望 true")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		t.Fatalf("BrowserWSConn 未建立")
 	}
 
@@ -202,7 +202,7 @@ func TestHpGetFirstTabWsAndAttach(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ConnTab err = %v", err)
 	}
-	chromeInstance.NowTabWSConn = conn
+	chromeInstance.setNowTabWS(conn)
 
 	sess, err := attachToTarget()
 	if err != nil {

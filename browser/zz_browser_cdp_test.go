@@ -194,7 +194,7 @@ func TestCdXBrowserClose(t *testing.T) {
 	if !strings.Contains(content, `"id"`) || !strings.Contains(content, `"result"`) {
 		t.Fatalf("CDPBrowserClose content = %q, want id/result", content)
 	}
-	if chromeInstance.BrowserWSConn != nil {
+	if chromeInstance.browserWS() != nil {
 		t.Fatalf("BrowserWSConn should be closed and nil after Browser.close")
 	}
 }

@@ -20,6 +20,14 @@ import (
 // onceMu 串行化 once 的 Do/重置（mu 保护单例状态，两者不可嵌套）。
 var onceMu sync.Mutex
 
+// 初始化流程的可注入 seam：默认行为不变，测试可替换以脱离真实 Chrome/WMI/进程。
+var (
+	// findChromeFunc 查找 Chrome 可执行文件（默认 FindChrome）。
+	findChromeFunc = FindChrome
+	// startChromeProcessFunc 启动 Chrome 进程（默认 startChromeProcess）。
+	startChromeProcessFunc = startChromeProcess
+)
+
 // runInitOnce 串行执行初始化逻辑；f 返回 false 表示初始化失败，此时重置 once
 // 以便上层（如 DefaultNowTab 的重试循环）可以真正重试。
 func runInitOnce(f func() bool) {
@@ -77,7 +85,7 @@ func chromeInitOnce(windowSize, proxy, userPath, device string, isNew bool) bool
 		return false
 	}
 
-	chromePath, err := FindChrome()
+	chromePath, err := findChromeFunc()
 	if err != nil {
 		fmt.Printf("本机未找到Chrome浏览器，请安装后再执行: %v \n", err)
 		resetChromeState()
@@ -114,7 +122,7 @@ func chromeInitOnce(windowSize, proxy, userPath, device string, isNew bool) bool
 	fmt.Printf("当前谷歌浏览器工作目录：%s\n", userPath)
 
 	// 启动Chrome进程
-	pid, err := startChromeProcess(chromePath, windowSize, proxy, userPath, device, port)
+	pid, err := startChromeProcessFunc(chromePath, windowSize, proxy, userPath, device, port)
 	if err != nil {
 		fmt.Printf("启动Chrome进程失败, err = %s \n", err.Error())
 		resetChromeState()
@@ -158,7 +166,7 @@ func DefaultBrowserWS() bool {
 	defer browserWSMu.Unlock()
 
 	// 复用已建立的连接：每个 CDP 封装函数都会调用本函数，重建会持续泄漏连接与读协程
-	if inst.BrowserWSConn != nil {
+	if existing := inst.browserWS(); existing != nil {
 		return true
 	}
 
@@ -196,11 +204,11 @@ func DefaultBrowserWS() bool {
 	}
 
 	// 极端情况下（实例被并发替换）若已有别的连接，先关闭旧的再覆盖
-	if inst.BrowserWSConn != nil && inst.BrowserWSConn != conn {
-		_ = inst.BrowserWSConn.Close()
+	if old := inst.browserWS(); old != nil && old != conn {
+		_ = old.Close()
 	}
 	inst.WebSocketDebuggerUrl = result.BrowserWebSocketDebuggerUrl
-	inst.BrowserWSConn = conn
+	inst.setBrowserWS(conn)
 
 	return true
 }
@@ -265,8 +273,8 @@ func ConnBrowserWS(wsUrl string) (*websocket.Conn, error) {
 						log.Println("控制谷歌似乎断开了 p = ", inst.Port, " ,err = ", err)
 						// 清理失效连接，下一次 DefaultBrowserWS 才能重建而不是复用死连接
 						browserWSMu.Lock()
-						if inst.BrowserWSConn == conn {
-							inst.BrowserWSConn = nil
+						if inst.browserWS() == conn {
+							inst.setBrowserWS(nil)
 						}
 						browserWSMu.Unlock()
 

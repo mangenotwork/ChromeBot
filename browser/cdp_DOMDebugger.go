@@ -24,7 +24,7 @@ func CDPDOMDebuggerGetEventListeners(objectID string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -40,7 +40,7 @@ func CDPDOMDebuggerGetEventListeners(objectID string) (string, error) {
     }`, reqID, objectID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getEventListeners 请求失败: %w", err)
 	}
@@ -129,7 +129,7 @@ func CDPDOMDebuggerRemoveDOMBreakpoint(nodeID int, breakpointType string) (strin
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -146,7 +146,7 @@ func CDPDOMDebuggerRemoveDOMBreakpoint(nodeID int, breakpointType string) (strin
     }`, reqID, nodeID, breakpointType)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 removeDOMBreakpoint 请求失败: %w", err)
 	}
@@ -232,7 +232,7 @@ func CDPDOMDebuggerRemoveEventListenerBreakpoint(eventName string) (string, erro
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -248,7 +248,7 @@ func CDPDOMDebuggerRemoveEventListenerBreakpoint(eventName string) (string, erro
     }`, reqID, eventName)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 removeEventListenerBreakpoint 请求失败: %w", err)
 	}
@@ -347,7 +347,7 @@ func CDPDOMDebuggerRemoveXHRBreakpoint(url string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -364,7 +364,7 @@ func CDPDOMDebuggerRemoveXHRBreakpoint(url string) (string, error) {
 	message := fmt.Sprintf(`{ %s }`, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 removeXHRBreakpoint 请求失败: %w", err)
 	}
@@ -477,7 +477,7 @@ func CDPDOMDebuggerSetDOMBreakpoint(nodeID int, breakpointType string) (string, 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -504,7 +504,7 @@ func CDPDOMDebuggerSetDOMBreakpoint(nodeID int, breakpointType string) (string, 
     }`, reqID, nodeID, breakpointType)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setDOMBreakpoint 请求失败: %w", err)
 	}
@@ -620,7 +620,7 @@ func CDPDOMDebuggerSetEventListenerBreakpoint(eventName string) (string, error) 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -636,7 +636,7 @@ func CDPDOMDebuggerSetEventListenerBreakpoint(eventName string) (string, error) 
     }`, reqID, eventName)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setEventListenerBreakpoint 请求失败: %w", err)
 	}
@@ -766,7 +766,7 @@ func CDPDOMDebuggerSetXHRBreakpoint(urlPattern string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -782,7 +782,7 @@ func CDPDOMDebuggerSetXHRBreakpoint(urlPattern string) (string, error) {
     }`, reqID, urlPattern)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setXHRBreakpoint 请求失败: %w", err)
 	}

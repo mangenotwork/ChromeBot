@@ -37,10 +37,10 @@ func CDPSystemInfoGetFeatureState(featureName string) (bool, error) {
 		   }
 		}`, reqID, featureName)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 SystemInfo.getFeatureState 失败:", err)
-		chromeInstance.BrowserWSConn = nil
+		chromeInstance.setBrowserWS(nil)
 	}
 
 	utils.Debugf("发送 CDP 消息: %s", message)
@@ -85,10 +85,10 @@ func CDPSystemInfoGetInfo() (string, error) {
 	   "method": "SystemInfo.getInfo"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 SystemInfo.getInfo 失败:", err)
-		chromeInstance.BrowserWSConn = nil
+		chromeInstance.setBrowserWS(nil)
 		return "", err
 	}
 
@@ -120,7 +120,7 @@ func CDPSystemInfoGetProcessInfo() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", nil
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接，无法调用 SystemInfo.getProcessInfo")
 	}
 	reqID := nextMsgID()
@@ -129,7 +129,7 @@ func CDPSystemInfoGetProcessInfo() (string, error) {
 		"method": "SystemInfo.getProcessInfo"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 SystemInfo.getProcessInfo 失败:", err)
 		return "", err

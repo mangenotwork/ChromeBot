@@ -25,7 +25,7 @@ func CDPBackgroundServiceClearEvents(service string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -41,7 +41,7 @@ func CDPBackgroundServiceClearEvents(service string) (string, error) {
     }`, reqID, service)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 BackgroundService.clearEvents 请求失败: %w", err)
 	}
@@ -99,7 +99,7 @@ func CDPBackgroundServiceSetRecording(shouldRecord bool, service string) (string
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -116,7 +116,7 @@ func CDPBackgroundServiceSetRecording(shouldRecord bool, service string) (string
     }`, reqID, shouldRecord, service)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 BackgroundService.setRecording 请求失败: %w", err)
 	}
@@ -173,7 +173,7 @@ func CDPBackgroundServiceStartObserving(service string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -189,7 +189,7 @@ func CDPBackgroundServiceStartObserving(service string) (string, error) {
     }`, reqID, service)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 BackgroundService.startObserving 请求失败: %w", err)
 	}
@@ -246,7 +246,7 @@ func CDPBackgroundServiceStopObserving(service string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -262,7 +262,7 @@ func CDPBackgroundServiceStopObserving(service string) (string, error) {
     }`, reqID, service)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 BackgroundService.stopObserving 请求失败: %w", err)
 	}

@@ -26,7 +26,7 @@ func CDPLayerTreeCompositingReasons(layerId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -42,7 +42,7 @@ func CDPLayerTreeCompositingReasons(layerId string) (string, error) {
 	}`, reqID, layerId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 LayerTree.compositingReasons 请求失败: %w", err)
 	}
@@ -131,7 +131,7 @@ func CDPLayerTreeDisable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -144,7 +144,7 @@ func CDPLayerTreeDisable() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 LayerTree.disable 请求失败: %w", err)
 	}
@@ -240,7 +240,7 @@ func CDPLayerTreeEnable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -253,7 +253,7 @@ func CDPLayerTreeEnable() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 LayerTree.enable 请求失败: %w", err)
 	}
@@ -356,7 +356,7 @@ func CDPLayerTreeLoadSnapshot(layerTreeData string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -375,7 +375,7 @@ func CDPLayerTreeLoadSnapshot(layerTreeData string) (string, error) {
 	}`, reqID, escapedData)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 LayerTree.loadSnapshot 请求失败: %w", err)
 	}
@@ -478,7 +478,7 @@ func CDPLayerTreeMakeSnapshot(layerId string, format string, quality int) (strin
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -496,7 +496,7 @@ func CDPLayerTreeMakeSnapshot(layerId string, format string, quality int) (strin
 	}`, reqID, layerId, format, quality)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 LayerTree.makeSnapshot 请求失败: %w", err)
 	}
@@ -591,7 +591,7 @@ func CDPLayerTreeProfileSnapshot(snapshotId string, minRepeatCount int, minDurat
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -609,7 +609,7 @@ func CDPLayerTreeProfileSnapshot(snapshotId string, minRepeatCount int, minDurat
 	}`, reqID, snapshotId, minRepeatCount, minDurationSeconds)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 LayerTree.profileSnapshot 请求失败: %w", err)
 	}
@@ -706,7 +706,7 @@ func CDPLayerTreeReleaseSnapshot(snapshotId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -722,7 +722,7 @@ func CDPLayerTreeReleaseSnapshot(snapshotId string) (string, error) {
 	}`, reqID, snapshotId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 LayerTree.releaseSnapshot 请求失败: %w", err)
 	}
@@ -829,7 +829,7 @@ func CDPLayerTreeReplaySnapshot(snapshotId string, fromStep int, toStep int, sca
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -848,7 +848,7 @@ func CDPLayerTreeReplaySnapshot(snapshotId string, fromStep int, toStep int, sca
 	}`, reqID, snapshotId, fromStep, toStep, scale)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 LayerTree.replaySnapshot 请求失败: %w", err)
 	}
@@ -944,7 +944,7 @@ func CDPLayerTreeSnapshotCommandLog(snapshotId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -960,7 +960,7 @@ func CDPLayerTreeSnapshotCommandLog(snapshotId string) (string, error) {
 	}`, reqID, snapshotId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 LayerTree.snapshotCommandLog 请求失败: %w", err)
 	}

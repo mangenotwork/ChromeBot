@@ -25,7 +25,7 @@ func CDPPWAChangeAppUserSettings(settings map[string]interface{}) (string, error
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -45,7 +45,7 @@ func CDPPWAChangeAppUserSettings(settings map[string]interface{}) (string, error
 	}`, reqID, string(paramsBytes))
 
 	// 发送 WebSocket 消息
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 changeAppUserSettings 请求失败: %w", err)
 	}
@@ -140,7 +140,7 @@ func CDPPWAGetOsAppState() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -153,7 +153,7 @@ func CDPPWAGetOsAppState() (string, error) {
 	}`, reqID)
 
 	// 发送 WebSocket 消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getOsAppState 请求失败: %w", err)
 	}
@@ -247,7 +247,7 @@ func CDPPWAInstall() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -260,7 +260,7 @@ func CDPPWAInstall() (string, error) {
 	}`, reqID)
 
 	// 发送 WebSocket 消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 PWA.install 请求失败: %w", err)
 	}
@@ -365,7 +365,7 @@ func CDPPWALaunch() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -378,7 +378,7 @@ func CDPPWALaunch() (string, error) {
 	}`, reqID)
 
 	// 发送 WebSocket 消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 PWA.launch 请求失败: %w", err)
 	}
@@ -474,7 +474,7 @@ func CDPPWALaunchFilesInApp(filePaths []string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -497,7 +497,7 @@ func CDPPWALaunchFilesInApp(filePaths []string) (string, error) {
 	}`, reqID, string(paramsBytes))
 
 	// 发送 WebSocket 消息
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 PWA.launchFilesInApp 请求失败: %w", err)
 	}
@@ -596,7 +596,7 @@ func CDPPWAOpenCurrentPageInApp() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -609,7 +609,7 @@ func CDPPWAOpenCurrentPageInApp() (string, error) {
 	}`, reqID)
 
 	// 发送 WebSocket 消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 PWA.openCurrentPageInApp 请求失败: %w", err)
 	}
@@ -702,7 +702,7 @@ func CDPPWAUninstall() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -715,7 +715,7 @@ func CDPPWAUninstall() (string, error) {
 	}`, reqID)
 
 	// 发送 WebSocket 消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 PWA.uninstall 请求失败: %w", err)
 	}

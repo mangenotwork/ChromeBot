@@ -24,7 +24,7 @@ func CDPOverlayDisable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -37,7 +37,7 @@ func CDPOverlayDisable() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.disable 请求失败: %w", err)
 	}
@@ -144,7 +144,7 @@ func CDPOverlayEnable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -157,7 +157,7 @@ func CDPOverlayEnable() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.enable 请求失败: %w", err)
 	}
@@ -265,7 +265,7 @@ func CDPOverlayGetGridHighlightObjectsForTest() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -278,7 +278,7 @@ func CDPOverlayGetGridHighlightObjectsForTest() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.getGridHighlightObjectsForTest 请求失败: %w", err)
 	}
@@ -384,7 +384,7 @@ func CDPOverlayGetHighlightObjectForTest(nodeId int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -400,7 +400,7 @@ func CDPOverlayGetHighlightObjectForTest(nodeId int) (string, error) {
 	}`, reqID, nodeId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.getHighlightObjectForTest 请求失败: %w", err)
 	}
@@ -510,7 +510,7 @@ func CDPOverlayGetSourceOrderHighlightObjectForTest(nodeId int) (string, error) 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -526,7 +526,7 @@ func CDPOverlayGetSourceOrderHighlightObjectForTest(nodeId int) (string, error) 
 	}`, reqID, nodeId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.getSourceOrderHighlightObjectForTest 请求失败: %w", err)
 	}
@@ -630,7 +630,7 @@ func CDPOverlayHideHighlight() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -643,7 +643,7 @@ func CDPOverlayHideHighlight() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.hideHighlight 请求失败: %w", err)
 	}
@@ -753,7 +753,7 @@ func CDPOverlayHighlightNode(nodeId int, color string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -775,7 +775,7 @@ func CDPOverlayHighlightNode(nodeId int, color string) (string, error) {
 	}`, reqID, nodeId, color, color)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.highlightNode 请求失败: %w", err)
 	}
@@ -884,7 +884,7 @@ func CDPOverlayHighlightQuad(quad string, color string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -902,7 +902,7 @@ func CDPOverlayHighlightQuad(quad string, color string) (string, error) {
 	}`, reqID, quad, color)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.highlightQuad 请求失败: %w", err)
 	}
@@ -1010,7 +1010,7 @@ func CDPOverlayHighlightRect(x int, y int, width int, height int, color string) 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1031,7 +1031,7 @@ func CDPOverlayHighlightRect(x int, y int, width int, height int, color string) 
 	}`, reqID, x, y, width, height, color)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.highlightRect 请求失败: %w", err)
 	}
@@ -1130,7 +1130,7 @@ func CDPOverlayHighlightSourceOrder(nodeID int, color string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1154,7 +1154,7 @@ func CDPOverlayHighlightSourceOrder(nodeID int, color string) (string, error) {
 	}`, reqID, nodeID, sourceOrderConfig)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.highlightSourceOrder 请求失败: %w", err)
 	}
@@ -1269,7 +1269,7 @@ func CDPOverlaySetInspectMode(mode string, highlightConfig string) (string, erro
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1286,7 +1286,7 @@ func CDPOverlaySetInspectMode(mode string, highlightConfig string) (string, erro
 	}`, reqID, mode, highlightConfig)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setInspectMode 请求失败: %w", err)
 	}
@@ -1404,7 +1404,7 @@ func CDPOverlaySetPausedInDebuggerMessage(message string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1427,7 +1427,7 @@ func CDPOverlaySetPausedInDebuggerMessage(message string) (string, error) {
 	}`, reqID, messageParam)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(messageBody))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(messageBody))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setPausedInDebuggerMessage 请求失败: %w", err)
 	}
@@ -1532,7 +1532,7 @@ func CDPOverlaySetShowAdHighlights(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1548,7 +1548,7 @@ func CDPOverlaySetShowAdHighlights(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowAdHighlights 请求失败: %w", err)
 	}
@@ -1656,7 +1656,7 @@ func CDPOverlaySetShowContainerQueryOverlays(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1672,7 +1672,7 @@ func CDPOverlaySetShowContainerQueryOverlays(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowContainerQueryOverlays 请求失败: %w", err)
 	}
@@ -1778,7 +1778,7 @@ func CDPOverlaySetShowDebugBorders(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1794,7 +1794,7 @@ func CDPOverlaySetShowDebugBorders(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowDebugBorders 请求失败: %w", err)
 	}
@@ -1901,7 +1901,7 @@ func CDPOverlaySetShowFlexOverlays(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1917,7 +1917,7 @@ func CDPOverlaySetShowFlexOverlays(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowFlexOverlays 请求失败: %w", err)
 	}
@@ -2023,7 +2023,7 @@ func CDPOverlaySetShowFPSCounter(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2039,7 +2039,7 @@ func CDPOverlaySetShowFPSCounter(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowFPSCounter 请求失败: %w", err)
 	}
@@ -2145,7 +2145,7 @@ func CDPOverlaySetShowGridOverlays(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2161,7 +2161,7 @@ func CDPOverlaySetShowGridOverlays(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowGridOverlays 请求失败: %w", err)
 	}
@@ -2267,7 +2267,7 @@ func CDPOverlaySetShowHinge(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2283,7 +2283,7 @@ func CDPOverlaySetShowHinge(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowHinge 请求失败: %w", err)
 	}
@@ -2387,7 +2387,7 @@ func CDPOverlaySetShowInspectedElementAnchor(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2403,7 +2403,7 @@ func CDPOverlaySetShowInspectedElementAnchor(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowInspectedElementAnchor 请求失败: %w", err)
 	}
@@ -2510,7 +2510,7 @@ func CDPOverlaySetShowIsolatedElements(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2526,7 +2526,7 @@ func CDPOverlaySetShowIsolatedElements(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowIsolatedElements 请求失败: %w", err)
 	}
@@ -2633,7 +2633,7 @@ func CDPOverlaySetShowLayoutShiftRegions(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2649,7 +2649,7 @@ func CDPOverlaySetShowLayoutShiftRegions(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowLayoutShiftRegions 请求失败: %w", err)
 	}
@@ -2753,7 +2753,7 @@ func CDPOverlaySetShowPaintRects(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2769,7 +2769,7 @@ func CDPOverlaySetShowPaintRects(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowPaintRects 请求失败: %w", err)
 	}
@@ -2875,7 +2875,7 @@ func CDPOverlaySetShowScrollBottleneckRects(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2891,7 +2891,7 @@ func CDPOverlaySetShowScrollBottleneckRects(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowScrollBottleneckRects 请求失败: %w", err)
 	}
@@ -2995,7 +2995,7 @@ func CDPOverlaySetShowScrollSnapOverlays(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3011,7 +3011,7 @@ func CDPOverlaySetShowScrollSnapOverlays(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowScrollSnapOverlays 请求失败: %w", err)
 	}
@@ -3115,7 +3115,7 @@ func CDPOverlaySetShowViewportSizeOnResize(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3131,7 +3131,7 @@ func CDPOverlaySetShowViewportSizeOnResize(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowViewportSizeOnResize 请求失败: %w", err)
 	}
@@ -3235,7 +3235,7 @@ func CDPOverlaySetShowWindowControlsOverlay(show bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3251,7 +3251,7 @@ func CDPOverlaySetShowWindowControlsOverlay(show bool) (string, error) {
 	}`, reqID, show)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Overlay.setShowWindowControlsOverlay 请求失败: %w", err)
 	}

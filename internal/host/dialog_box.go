@@ -632,7 +632,13 @@ func wndProc(hWnd syscall.Handle, msg uint32, wParam, lParam uintptr) uintptr {
 }
 
 // 显示自定义对话框
+// ShowCustomDialog 自定义多按钮窗口（经由可注入的 DialogUI）。
 func ShowCustomDialog(title, message string, buttons map[int]string, window, height int32) (int, error) {
+	return CurrentDialogUI().ShowCustom(title, message, buttons, window, height)
+}
+
+// showCustomDialogWin32 自定义多按钮窗口的实际 Win32 实现。
+func showCustomDialogWin32(title, message string, buttons map[int]string, window, height int32) (int, error) {
 	// 注册窗口类
 	if err := registerWindowClass(); err != nil {
 		return 0, err

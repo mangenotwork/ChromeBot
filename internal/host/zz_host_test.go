@@ -1,9 +1,10 @@
 package host
 
 // 本文件由 host 测试 Agent 新增（前缀 ihX），只做白盒测试，不改生产代码。
-// 规则：t.TempDir() 数据、无真实外网、无模态弹窗、无 TestMain。
-// 已知不可自动化区域：dialog_box.go 的窗口过程/ShowCustomDialog、system_box.go 的
-// SystemConfirmBox/MessageBox/TipBox/SystemExitBox（全部会阻塞等待用户点击）。
+// 规则：t.TempDir() 数据、无真实外网、无真实弹窗、无 TestMain。
+// 弹窗调用现可通过 ui.go 的 DialogUI seam 注入测试（见 zz_host_ui_test.go 的 SetDialogUI(fake)，
+// 以及 CHROMEBOT_HEADLESS=1）；仍无法自动化的是 dialog_box.go 的 Win32 窗口过程 wndProc 与
+// 消息循环，它们必须依赖真实桌面会话。
 
 import (
 	"archive/zip"

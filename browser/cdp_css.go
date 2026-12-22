@@ -47,7 +47,7 @@ func CDPCSSAddRule(params string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -59,7 +59,7 @@ func CDPCSSAddRule(params string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 addRule 请求失败: %w", err)
 	}
@@ -129,7 +129,7 @@ func CDPCSSColectClassNames(styleSheetId string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -150,7 +150,7 @@ func CDPCSSColectClassNames(styleSheetId string) (string, error) {
 	}`, reqID, styleSheetId)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 collectClassNames 请求失败: %w", err)
 	}
@@ -197,7 +197,7 @@ func CDPCSSEnable() (string, error) {
 	if !DefaultNowTab(false) {
 		return "", nil
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接")
 	}
 
@@ -207,7 +207,7 @@ func CDPCSSEnable() (string, error) {
 		"method": "CSS.enable"
 	}`, reqID)
 
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 CSS.enable 失败:", err)
 		return "", err
@@ -240,7 +240,7 @@ func CDPCSSDisable() (string, error) {
 	if !DefaultNowTab(false) {
 		return "", nil
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("BrowserWSConn 未连接")
 	}
 
@@ -250,7 +250,7 @@ func CDPCSSDisable() (string, error) {
 		"method": "CSS.disable"
 	}`, reqID)
 
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 CSS.disable 失败:", err)
 		return "", err
@@ -296,7 +296,7 @@ func CDPCSSCreateStyleSheet(params string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -310,7 +310,7 @@ func CDPCSSCreateStyleSheet(params string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 createStyleSheet 请求失败: %w", err)
 	}
@@ -369,7 +369,7 @@ func CDPCSSForcePseudoState(nodeId int, forcedPseudoClasses []string) (string, e
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -440,7 +440,7 @@ func CDPCSSForcePseudoState(nodeId int, forcedPseudoClasses []string) (string, e
 	}`, reqID, nodeId, pseudoClassesJSON)
 
 	// 发送请求
-	err = chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 forcePseudoState 请求失败: %w", err)
 	}
@@ -557,7 +557,7 @@ func CDPCSSForceStartingStyle(nodeId int, forced bool) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -579,7 +579,7 @@ func CDPCSSForceStartingStyle(nodeId int, forced bool) (string, error) {
 	}`, reqID, nodeId, forced)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 forceStartingStyle 请求失败: %w", err)
 	}
@@ -683,7 +683,7 @@ func CDPCSSGetBackgroundColors(nodeId int) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -704,7 +704,7 @@ func CDPCSSGetBackgroundColors(nodeId int) (string, error) {
 	}`, reqID, nodeId)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getBackgroundColors 请求失败: %w", err)
 	}
@@ -762,7 +762,7 @@ func CDPCSSGetComputedStyleForNode(nodeId int) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -783,7 +783,7 @@ func CDPCSSGetComputedStyleForNode(nodeId int) (string, error) {
 	}`, reqID, nodeId)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getComputedStyleForNode 请求失败: %w", err)
 	}
@@ -1049,7 +1049,7 @@ func CDPCSSGetInlineStylesForNode(nodeId int) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1070,7 +1070,7 @@ func CDPCSSGetInlineStylesForNode(nodeId int) (string, error) {
 	}`, reqID, nodeId)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getInlineStylesForNode 请求失败: %w", err)
 	}
@@ -1162,7 +1162,7 @@ func CDPCSSGetMatchedStylesForNode(nodeId int) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1183,7 +1183,7 @@ func CDPCSSGetMatchedStylesForNode(nodeId int) (string, error) {
 	}`, reqID, nodeId)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getMatchedStylesForNode 请求失败: %w", err)
 	}
@@ -1239,7 +1239,7 @@ func CDPCSSGetMediaQueries() (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1252,7 +1252,7 @@ func CDPCSSGetMediaQueries() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getMediaQueries 请求失败: %w", err)
 	}
@@ -1452,7 +1452,7 @@ func CDPCSSGetPlatformFontsForNode(nodeId int) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1473,7 +1473,7 @@ func CDPCSSGetPlatformFontsForNode(nodeId int) (string, error) {
 	}`, reqID, nodeId)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getPlatformFontsForNode 请求失败: %w", err)
 	}
@@ -1531,7 +1531,7 @@ func CDPCSSGetStyleSheetText(styleSheetId string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1552,7 +1552,7 @@ func CDPCSSGetStyleSheetText(styleSheetId string) (string, error) {
 	}`, reqID, styleSheetId)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getStyleSheetText 请求失败: %w", err)
 	}
@@ -1612,7 +1612,7 @@ func CDPCSSSetEffectivePropertyValueForNode(params string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1626,7 +1626,7 @@ func CDPCSSSetEffectivePropertyValueForNode(params string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setEffectivePropertyValueForNode 请求失败: %w", err)
 	}
@@ -1686,7 +1686,7 @@ func CDPCSSSetKeyframeKey(params string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 	reqID := nextMsgID()
@@ -1695,7 +1695,7 @@ func CDPCSSSetKeyframeKey(params string) (string, error) {
 		"method": "CSS.setKeyframeKey",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setKeyframeKey 请求失败: %w", err)
 	}
@@ -1755,7 +1755,7 @@ func CDPCSSSetMediaText(params string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1765,7 +1765,7 @@ func CDPCSSSetMediaText(params string) (string, error) {
 		"method": "CSS.setMediaText",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setMediaText 请求失败: %w", err)
 	}
@@ -1824,7 +1824,7 @@ func CDPCSSSetPropertyRulePropertyName(params string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 	reqID := nextMsgID()
@@ -1833,7 +1833,7 @@ func CDPCSSSetPropertyRulePropertyName(params string) (string, error) {
 		"method": "CSS.setPropertyRulePropertyName",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setPropertyRulePropertyName 请求失败: %w", err)
 	}
@@ -1898,7 +1898,7 @@ func CDPCSSSetRuleSelector(params string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 	reqID := nextMsgID()
@@ -1907,7 +1907,7 @@ func CDPCSSSetRuleSelector(params string) (string, error) {
 		"method": "CSS.setRuleSelector",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setRuleSelector 请求失败: %w", err)
 	}
@@ -1965,7 +1965,7 @@ func CDPCSSSetStyleSheetText(styleSheetId, text string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1995,7 +1995,7 @@ func CDPCSSSetStyleSheetText(styleSheetId, text string) (string, error) {
 	}`, reqID, styleSheetId, escapedText)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setStyleSheetText 请求失败: %w", err)
 	}
@@ -2053,7 +2053,7 @@ func CDPCSSSetStyleTexts(params string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2063,7 +2063,7 @@ func CDPCSSSetStyleTexts(params string) (string, error) {
 		"method": "CSS.setStyleTexts",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setStyleTexts 请求失败: %w", err)
 	}
@@ -2119,7 +2119,7 @@ func CDPCSSStartRuleUsageTracking() (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2132,7 +2132,7 @@ func CDPCSSStartRuleUsageTracking() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 startRuleUsageTracking 请求失败: %w", err)
 	}
@@ -2188,7 +2188,7 @@ func CDPCSSStopRuleUsageTracking() (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2201,7 +2201,7 @@ func CDPCSSStopRuleUsageTracking() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 stopRuleUsageTracking 请求失败: %w", err)
 	}
@@ -2257,7 +2257,7 @@ func CDPCSSTakeCoverageDelta() (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2270,7 +2270,7 @@ func CDPCSSTakeCoverageDelta() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 takeCoverageDelta 请求失败: %w", err)
 	}
@@ -2326,7 +2326,7 @@ func CDPCSSGetEnvironmentVariables() (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2339,7 +2339,7 @@ func CDPCSSGetEnvironmentVariables() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getEnvironmentVariables 请求失败: %w", err)
 	}
@@ -2399,7 +2399,7 @@ func CDPCSSSetContainerQueryText(params string) (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2409,7 +2409,7 @@ func CDPCSSSetContainerQueryText(params string) (string, error) {
 		"method": "CSS.setContainerQueryText",
 		"params": %s
 	}`, reqID, params)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setContainerQueryText 请求失败: %w", err)
 	}

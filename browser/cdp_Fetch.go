@@ -27,7 +27,7 @@ func CDPFetchContinueRequest(requestID string, modifications *ContinueRequestMod
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -59,7 +59,7 @@ func CDPFetchContinueRequest(requestID string, modifications *ContinueRequestMod
 	message = strings.ReplaceAll(message, ",\n        }", "\n        }")
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Fetch.continueRequest 请求失败: %w", err)
 	}
@@ -132,7 +132,7 @@ func CDPFetchContinueWithAuth(requestID string, authChallengeResponse *AuthChall
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -155,7 +155,7 @@ func CDPFetchContinueWithAuth(requestID string, authChallengeResponse *AuthChall
     }`, reqID, requestID, string(authResponseBytes))
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Fetch.continueWithAuth 请求失败: %w", err)
 	}
@@ -247,7 +247,7 @@ func CDPFetchDisable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -260,7 +260,7 @@ func CDPFetchDisable() (string, error) {
     }`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Fetch.disable 请求失败: %w", err)
 	}
@@ -318,7 +318,7 @@ func CDPFetchEnable(patterns []FetchPattern, handleAuthRequests bool) (string, e
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -347,7 +347,7 @@ func CDPFetchEnable(patterns []FetchPattern, handleAuthRequests bool) (string, e
     }`, reqID, patternsJSON, handleAuthRequests)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Fetch.enable 请求失败: %w", err)
 	}
@@ -410,7 +410,7 @@ func CDPFetchFailRequest(requestID, errorReason string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -427,7 +427,7 @@ func CDPFetchFailRequest(requestID, errorReason string) (string, error) {
     }`, reqID, requestID, errorReason)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Fetch.failRequest 请求失败: %w", err)
 	}
@@ -483,7 +483,7 @@ func CDPFetchFulfillRequest(requestID string, response *FulfillRequestResponse) 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -506,7 +506,7 @@ func CDPFetchFulfillRequest(requestID string, response *FulfillRequestResponse) 
     }`, reqID, requestID, string(responseBytes))
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Fetch.fulfillRequest 请求失败: %w", err)
 	}
@@ -572,7 +572,7 @@ func CDPFetchGetResponseBody(requestID string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -588,7 +588,7 @@ func CDPFetchGetResponseBody(requestID string) (string, error) {
     }`, reqID, requestID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Fetch.getResponseBody 请求失败: %w", err)
 	}
@@ -1013,7 +1013,7 @@ func CDPFetchTakeResponseBodyAsStream(requestID string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1029,7 +1029,7 @@ func CDPFetchTakeResponseBodyAsStream(requestID string) (string, error) {
     }`, reqID, requestID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 Fetch.takeResponseBodyAsStream 请求失败: %w", err)
 	}

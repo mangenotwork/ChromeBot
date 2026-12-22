@@ -29,7 +29,7 @@ func CDPExtensionsClearStorageItems(extensionID string, storageTypes []string, o
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -68,7 +68,7 @@ func CDPExtensionsClearStorageItems(extensionID string, storageTypes []string, o
 	message = strings.ReplaceAll(message, ",\n        }", "\n        }")
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 clearStorageItems 请求失败: %w", err)
 	}
@@ -251,7 +251,7 @@ func CDPExtensionsGetExtensions() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -264,7 +264,7 @@ func CDPExtensionsGetExtensions() (string, error) {
     }`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getExtensions 请求失败: %w", err)
 	}
@@ -322,7 +322,7 @@ func CDPExtensionsGetStorageItems(extensionID string, storageTypes []string) (st
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -345,7 +345,7 @@ func CDPExtensionsGetStorageItems(extensionID string, storageTypes []string) (st
     }`, reqID, extensionID, string(storageTypesJSON))
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getStorageItems 请求失败: %w", err)
 	}
@@ -694,7 +694,7 @@ func CDPExtensionsLoadUnpacked(path string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -710,7 +710,7 @@ func CDPExtensionsLoadUnpacked(path string) (string, error) {
     }`, reqID, path)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 loadUnpacked 请求失败: %w", err)
 	}
@@ -769,7 +769,7 @@ func CDPExtensionsRemoveStorageItems(extensionID string, storageTypes []string, 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -808,7 +808,7 @@ func CDPExtensionsRemoveStorageItems(extensionID string, storageTypes []string, 
 	message = strings.ReplaceAll(message, ",\n        }", "\n        }")
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 removeStorageItems 请求失败: %w", err)
 	}
@@ -1208,7 +1208,7 @@ func CDPExtensionsSetStorageItems(extensionID string, storageItems []StorageItem
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1231,7 +1231,7 @@ func CDPExtensionsSetStorageItems(extensionID string, storageItems []StorageItem
     }`, reqID, extensionID, string(storageItemsJSON))
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setStorageItems 请求失败: %w", err)
 	}
@@ -1879,7 +1879,7 @@ func CDPExtensionsTriggerAction(extensionID, actionName string, parameters map[s
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1912,7 +1912,7 @@ func CDPExtensionsTriggerAction(extensionID, actionName string, parameters map[s
 	message = strings.ReplaceAll(message, ",\n        }", "\n        }")
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 triggerAction 请求失败: %w", err)
 	}
@@ -2378,7 +2378,7 @@ func CDPExtensionsUninstall(extensionID string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2394,7 +2394,7 @@ func CDPExtensionsUninstall(extensionID string) (string, error) {
     }`, reqID, extensionID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 uninstall 请求失败: %w", err)
 	}

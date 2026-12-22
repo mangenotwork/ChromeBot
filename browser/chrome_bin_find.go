@@ -1,16 +1,66 @@
 package browser
 
 import (
-	"bytes"
+	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 	"unicode/utf16"
 	"unicode/utf8"
 )
+
+// 外部命令执行超时（可按测试覆盖）：WMI/WMIC 默认 5s，PowerShell 默认 8s。
+var (
+	wmiCommandTimeout        = 5 * time.Second
+	powershellCommandTimeout = 8 * time.Second
+)
+
+// runExternalCommand 是外部命令执行的唯一 seam：默认使用 exec.CommandContext，
+// 超时由调用方传入的 context 控制；测试可注入 fake 来验证超时与回退行为。
+var runExternalCommand = func(ctx context.Context, name string, args ...string) ([]byte, error) {
+	cmd := exec.CommandContext(ctx, name, args...)
+	return cmd.CombinedOutput()
+}
+
+// wmiQueryOutput 执行一次 wmic 查询（cmd /c wmic ...），带 wmiCommandTimeout。
+var wmiQueryOutput = func(args []string) ([]byte, error) {
+	cmdArgs := append([]string{"/c", "wmic"}, args...)
+	return runExternalCommandWithTimeout(wmiCommandTimeout, "cmd", cmdArgs...)
+}
+
+// wmicSafeQueryOutput 执行一条完整 wmic 命令行，带 wmiCommandTimeout。
+var wmicSafeQueryOutput = func(query string) ([]byte, error) {
+	return runExternalCommandWithTimeout(wmiCommandTimeout, "cmd", "/c", query)
+}
+
+// powershellQueryOutput 执行 PowerShell 脚本查询，带 powershellCommandTimeout。
+var powershellQueryOutput = func(script string) ([]byte, error) {
+	return runExternalCommandWithTimeout(powershellCommandTimeout, "powershell",
+		"-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script)
+}
+
+// runExternalCommandWithTimeout 给外部命令套上 context 超时；超时返回可用
+// errors.Is(err, context.DeadlineExceeded) 判定的明确错误。
+func runExternalCommandWithTimeout(timeout time.Duration, name string, args ...string) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+
+	out, err := runExternalCommand(ctx, name, args...)
+	if err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			if errors.Is(ctxErr, context.DeadlineExceeded) {
+				return out, fmt.Errorf("%s 外部命令执行超时(%s): %w", name, timeout, ctxErr)
+			}
+			return out, fmt.Errorf("%s 外部命令执行被取消: %w", name, ctxErr)
+		}
+	}
+	return out, err
+}
 
 func FindChrome() (string, error) {
 	if runtime.GOOS != "windows" {
@@ -79,20 +129,13 @@ func findChromeByWMI() (string, error) {
 
 // 执行WMI查询
 func executeWMIQuery(args []string, property string) (string, error) {
-	// 构建命令
-	cmdArgs := append([]string{"/c", "wmic"}, args...)
-	cmd := exec.Command("cmd", cmdArgs...)
-
-	// 设置正确的编码
-	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=UTF-8")
-
-	// 执行命令
-	output, err := cmd.CombinedOutput()
+	// 通过 seam 执行（默认 cmd /c wmic ...，带 5s 超时；测试可注入）
+	output, err := wmiQueryOutput(args)
 	if err != nil {
 		return "", err
 	}
 
-	// 解码输出（处理可能的UTF-16编码）
+	// 解码输出（处理可能的UTF-16/GBK编码）
 	outputStr := decodeWMIOutput(output)
 
 	// 解析输出
@@ -129,17 +172,19 @@ func decodeWMIOutput(data []byte) string {
 		return string(data)
 	}
 
-	// 尝试使用系统默认编码（Windows通常是GBK/GB2312）
-	// 这里使用一个简单的回退策略
+	// 回退：Windows 控制台常见 GBK 编码，尝试 GBK 解码；失败（含替换字符）
+	// 或解码后仍非法时原样返回，避免把二进制错误文本当成路径。
+	if decoded, err := gbkToUtf8(data); err == nil && decoded != "" &&
+		!strings.ContainsRune(decoded, utf8.RuneError) {
+		return decoded
+	}
 	return string(data)
 }
 
 // 从行中提取路径
 func extractPathFromLine(line string) string {
-	line = strings.TrimSpace(line)
-
-	// 移除可能的引号
-	line = strings.Trim(line, `"`)
+	// 去掉引号、WMIC 的 \??\ / \\?\ 前缀后再判断
+	line = strings.TrimSpace(cleanWMIPath(line))
 
 	// 检查是否已经是完整路径
 	if strings.HasSuffix(strings.ToLower(line), "chrome.exe") {
@@ -238,16 +283,12 @@ foreach ($p in $paths) {
 }
 `
 
-	cmd := exec.Command("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript)
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-
-	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("PowerShell error: %v, stderr: %s", err, stderr.String())
+	outputBytes, err := powershellQueryOutput(psScript)
+	if err != nil {
+		return "", err
 	}
 
-	output := strings.TrimSpace(stdout.String())
+	output := strings.TrimSpace(cleanWMIPath(decodeWMIOutput(outputBytes)))
 	if output != "" && validateChromePath(output) {
 		return output, nil
 	}
@@ -268,15 +309,14 @@ func findChromeByWMICSafe() (string, error) {
 	}
 
 	for _, query := range queries {
-		// 执行查询
-		cmd := exec.Command("cmd", "/c", query)
-		output, err := cmd.Output()
+		// 通过 seam 执行查询（默认 cmd /c <query>，带 5s 超时；测试可注入）
+		output, err := wmicSafeQueryOutput(query)
 		if err != nil {
 			continue
 		}
 
 		// 解析输出
-		lines := strings.Split(string(output), "\n")
+		lines := strings.Split(decodeWMIOutput(output), "\n")
 		for _, line := range lines {
 			line = strings.TrimSpace(line)
 			if line == "" || strings.Contains(strings.ToLower(line), "installlocation") ||

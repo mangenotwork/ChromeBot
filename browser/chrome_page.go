@@ -19,9 +19,9 @@ func PageEnable() error {
 		"id":        reqID,
 		"method":    "Page.enable",
 		"params":    map[string]interface{}{},
-		"sessionId": chromeInstance.NowTabSession,
+		"sessionId": chromeInstance.nowTabSession(),
 	}
-	err := chromeInstance.NowTabWSConn.WriteJSON(msg)
+	err := chromeInstance.nowTabWS().WriteJSON(msg)
 	if err != nil {
 		log.Println("发送消息失败:", err)
 		return fmt.Errorf("发送消息失败")
@@ -47,9 +47,9 @@ func PageEnable() error {
 					"id":        nextMsgID(),
 					"method":    "Page.setLifecycleEventsEnabled", // 禁用生命周期事件
 					"params":    map[string]interface{}{"enabled": false},
-					"sessionId": chromeInstance.NowTabSession,
+					"sessionId": chromeInstance.nowTabSession(),
 				}
-				if err := chromeInstance.NowTabWSConn.WriteJSON(disableFrameEvents); err != nil {
+				if err := chromeInstance.nowTabWS().WriteJSON(disableFrameEvents); err != nil {
 					utils.Debug("禁用frame事件失败: ", err)
 				}
 

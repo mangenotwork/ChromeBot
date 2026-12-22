@@ -85,37 +85,83 @@ func CheckTab() {
 		return
 	}
 	fmt.Println("tabData = ", tabData)
-	if _, ok := tabData[chromeInstance.NowTabTargetId]; !ok {
-		host.ErrorTipBox("当前浏览器操作Tab已丢失，请检查！")
+
+	inst, _ := getChromeState()
+	if inst == nil {
+		return
+	}
+	targetID := inst.nowTabTargetID()
+	if _, ok := tabData[targetID]; !ok {
+		// 经由可注入的 DialogUI 提示：fake/headless 下不阻塞、可记录调用；
+		// 真实环境仍是 Win32 模态框（行为与 host.ErrorTipBox 一致）。
+		_, _ = host.CurrentDialogUI().Tip("错误提示", "当前浏览器操作Tab已丢失，请检查！", host.MB_ICONERROR)
 	} else {
-		fmt.Println("存在tabid = ", chromeInstance.NowTabTargetId)
+		fmt.Println("存在tabid = ", targetID)
 	}
 }
 
-// NewTab 新建标签页
-func NewTab() (string, error) {
-R:
+// NewTab 有界重试参数：写失败最多尝试 3 次，每次 200ms 退避。
+const (
+	newTabWriteMaxAttempts = 3
+	newTabWriteBackoff     = 200 * time.Millisecond
+)
 
-	if !DefaultNowTab(false) {
-		return "", nil
-	}
+// ensureNowTabForWrite 是 NewTab 获取可用 tab 连接的 seam（默认 DefaultNowTab(false)），
+// 测试可替换以统计重试次数并控制连接状态。
+var ensureNowTabForWrite = func() bool { return DefaultNowTab(false) }
 
-	reqID := nextMsgID()
-	message := fmt.Sprintf(`{
+// newTabSendCreateTarget 发送 Target.createTarget：写失败时清空当前 tab 连接并
+// 有界重试（最多 newTabWriteMaxAttempts 次），耗尽后返回明确 error。
+func newTabSendCreateTarget() (int, error) {
+	var lastErr error
+
+	for attempt := 1; attempt <= newTabWriteMaxAttempts; attempt++ {
+		if !ensureNowTabForWrite() {
+			lastErr = fmt.Errorf("当前tab连接不可用")
+		} else {
+			inst, _ := getChromeState()
+			if inst == nil {
+				return 0, fmt.Errorf("浏览器未初始化")
+			}
+
+			reqID := nextMsgID()
+			message := fmt.Sprintf(`{
 	   "id": %d,
 	   "method": "Target.createTarget",
 	   "params": {
 	       "url": "chrome://newtab/"
 	   }
 	}`, reqID)
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
-	if err != nil {
-		log.Println("发送消息失败:", err)
-		chromeInstance.NowTabWSConn = nil
-		goto R
-		//return "", fmt.Errorf("发送消息失败")
+
+			// 先取连接快照，锁外做 WS 写，避免持有 stateMu 阻塞。
+			conn := inst.nowTabWS()
+			if conn == nil {
+				lastErr = fmt.Errorf("当前tab连接为空")
+			} else if err := conn.WriteMessage(websocket.TextMessage, []byte(message)); err != nil {
+				lastErr = err
+				inst.setNowTabWS(nil)
+			} else {
+				utils.Debugf("发送消息: %s", message)
+				return reqID, nil
+			}
+		}
+
+		log.Printf("[Chrome] NewTab 发送 Target.createTarget 失败(第 %d/%d 次): %v",
+			attempt, newTabWriteMaxAttempts, lastErr)
+		if attempt < newTabWriteMaxAttempts {
+			time.Sleep(newTabWriteBackoff)
+		}
 	}
-	utils.Debugf("发送消息: %s", message)
+
+	return 0, fmt.Errorf("新建标签页失败: 发送消息重试 %d 次仍失败: %w", newTabWriteMaxAttempts, lastErr)
+}
+
+// NewTab 新建标签页
+func NewTab() (string, error) {
+	reqID, err := newTabSendCreateTarget()
+	if err != nil {
+		return "", err
+	}
 
 	timeout := 6 * time.Second
 	timer := time.NewTimer(timeout)
@@ -210,9 +256,9 @@ func SelectTab(targetId string) {
 		}
 
 		has = true
-		inst.NowTabTargetId = targetId
+		inst.setNowTabTargetID(targetId)
 		inst.NowTabWSUrl = wsUrl
-		inst.NowTab = tabTitle
+		inst.setNowTab(tabTitle)
 
 		// go func() { ConnTabDone <- struct{}{} }()
 
@@ -222,7 +268,7 @@ func SelectTab(targetId string) {
 			fmt.Println("[Chrome] 默认连接第一个Tab出现错误, err : ", err)
 			continue
 		}
-		inst.NowTabWSConn = wsConn
+		inst.setNowTabWS(wsConn)
 
 		session, err := GetSession()
 		if err != nil {
@@ -230,7 +276,7 @@ func SelectTab(targetId string) {
 			continue
 		}
 		log.Println("获取到 session = ", session)
-		inst.NowTabSession = session
+		inst.setNowTabSession(session)
 
 		// 启动页面监听
 		err = PageEnable()
@@ -250,9 +296,9 @@ func NowTabInfo() {
 	if !DefaultNowTab(false) {
 		return
 	}
-	fmt.Println("[Chrome] tab id : ", chromeInstance.NowTabTargetId)
-	fmt.Println("[Chrome] tab title : ", chromeInstance.NowTab)
-	fmt.Println("[Chrome] tab session : ", chromeInstance.NowTabSession)
+	fmt.Println("[Chrome] tab id : ", chromeInstance.nowTabTargetID())
+	fmt.Println("[Chrome] tab title : ", chromeInstance.nowTab())
+	fmt.Println("[Chrome] tab session : ", chromeInstance.nowTabSession())
 }
 
 // NowTabClose 关闭当前标签页
@@ -280,8 +326,8 @@ func NowTabClose() {
 	   "params": {
 	      "targetId": "%s"
 	   }
-	}`, reqID, inst.NowTabTargetId)
-	err := inst.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	}`, reqID, inst.nowTabTargetID())
+	err := inst.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送消息失败:", err)
 		return
@@ -316,7 +362,7 @@ func NowTabClose() {
 								log.Println("Target.closeTarget 关闭成功, 切换tab")
 								// 注意：SelectTab 会改写 NowTabTargetId，不能在遍历中边比较边切换，
 								// 否则会把刚切过去的 tab 又切回当前 tab。
-								closedTargetId := inst.NowTabTargetId
+								closedTargetId := inst.nowTabTargetID()
 								nextTargetId := ""
 								for tableItemKey := range tabList {
 									if tableItemKey != closedTargetId {

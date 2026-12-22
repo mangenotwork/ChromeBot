@@ -57,11 +57,11 @@ func CaptureFullPageScreenshot(outputPath string) (*ScreenshotResult, error) {
 				"scale":  1.0, // 缩放比例
 			},
 		},
-		"sessionId": chromeInstance.NowTabSession,
+		"sessionId": chromeInstance.nowTabSession(),
 	}
 
 	// 步骤3：发送截图请求
-	err = chromeInstance.NowTabWSConn.WriteJSON(screenshotMsg)
+	err = chromeInstance.nowTabWS().WriteJSON(screenshotMsg)
 	if err != nil {
 		result.Error = fmt.Sprintf("发送截图请求失败: %v", err)
 		return result, fmt.Errorf("发送截图请求失败: %w", err)
@@ -154,13 +154,13 @@ func getPageFullSize() (map[string]interface{}, error) {
 			})`,
 			"returnByValue": true,
 		},
-		"sessionId": chromeInstance.NowTabSession,
+		"sessionId": chromeInstance.nowTabSession(),
 	}
 
 	msgStr, _ := json.Marshal(sizeMsg)
 	utils.Debugf("发送: %s", string(msgStr))
 
-	err := chromeInstance.NowTabWSConn.WriteJSON(sizeMsg)
+	err := chromeInstance.nowTabWS().WriteJSON(sizeMsg)
 	if err != nil {
 		return nil, fmt.Errorf("发送获取尺寸请求失败: %w", err)
 	}

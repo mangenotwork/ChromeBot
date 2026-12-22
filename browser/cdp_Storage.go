@@ -24,7 +24,7 @@ func CDPStorageClearCookies() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -37,7 +37,7 @@ func CDPStorageClearCookies() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 clearCookies 请求失败: %w", err)
 	}
@@ -122,7 +122,7 @@ func CDPStorageClearDataForOrigin(origin string, storageTypes string) (string, e
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -139,7 +139,7 @@ func CDPStorageClearDataForOrigin(origin string, storageTypes string) (string, e
 	}`, reqID, origin, storageTypes)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 clearDataForOrigin 请求失败: %w", err)
 	}
@@ -239,7 +239,7 @@ func CDPStorageClearDataForStorageKey(storageKey string, storageTypes string) (s
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -256,7 +256,7 @@ func CDPStorageClearDataForStorageKey(storageKey string, storageTypes string) (s
 	}`, reqID, storageKey, storageTypes)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 clearDataForStorageKey 请求失败: %w", err)
 	}
@@ -354,7 +354,7 @@ func CDPStorageGetCookies() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -367,7 +367,7 @@ func CDPStorageGetCookies() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getCookies 请求失败: %w", err)
 	}
@@ -468,7 +468,7 @@ func CDPStorageGetUsageAndQuota(origin string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -484,7 +484,7 @@ func CDPStorageGetUsageAndQuota(origin string) (string, error) {
 	}`, reqID, origin)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getUsageAndQuota 请求失败: %w", err)
 	}
@@ -590,7 +590,7 @@ func CDPStorageSetCookies(cookiesJson string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -606,7 +606,7 @@ func CDPStorageSetCookies(cookiesJson string) (string, error) {
 	}`, reqID, cookiesJson)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setCookies 请求失败: %w", err)
 	}
@@ -732,7 +732,7 @@ func CDPStorageSetProtectedAudienceKAnonymity(name string, value bool) (string, 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -749,7 +749,7 @@ func CDPStorageSetProtectedAudienceKAnonymity(name string, value bool) (string, 
 	}`, reqID, name, value)
 
 	// 发送 WebSocket 消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setProtectedAudienceKAnonymity 请求失败: %w", err)
 	}
@@ -849,7 +849,7 @@ func CDPStorageTrackCacheStorageForOrigin(origin string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -865,7 +865,7 @@ func CDPStorageTrackCacheStorageForOrigin(origin string) (string, error) {
 	}`, reqID, origin)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 trackCacheStorageForOrigin 请求失败: %w", err)
 	}
@@ -962,7 +962,7 @@ func CDPStorageTrackCacheStorageForStorageKey(storageKey string) (string, error)
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -978,7 +978,7 @@ func CDPStorageTrackCacheStorageForStorageKey(storageKey string) (string, error)
 	}`, reqID, storageKey)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 trackCacheStorageForStorageKey 请求失败: %w", err)
 	}
@@ -1075,7 +1075,7 @@ func CDPStorageTrackIndexedDBForOrigin(origin string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1091,7 +1091,7 @@ func CDPStorageTrackIndexedDBForOrigin(origin string) (string, error) {
 	}`, reqID, origin)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 trackIndexedDBForOrigin 请求失败: %w", err)
 	}
@@ -1188,7 +1188,7 @@ func CDPStorageTrackIndexedDBForStorageKey(storageKey string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1204,7 +1204,7 @@ func CDPStorageTrackIndexedDBForStorageKey(storageKey string) (string, error) {
 	}`, reqID, storageKey)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 trackIndexedDBForStorageKey 请求失败: %w", err)
 	}
@@ -1301,7 +1301,7 @@ func CDPStorageUntrackCacheStorageForOrigin(origin string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1317,7 +1317,7 @@ func CDPStorageUntrackCacheStorageForOrigin(origin string) (string, error) {
 	}`, reqID, origin)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 untrackCacheStorageForOrigin 请求失败: %w", err)
 	}
@@ -1415,7 +1415,7 @@ func CDPStorageUntrackCacheStorageForStorageKey(storageKey string) (string, erro
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1431,7 +1431,7 @@ func CDPStorageUntrackCacheStorageForStorageKey(storageKey string) (string, erro
 	}`, reqID, storageKey)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 untrackCacheStorageForStorageKey 请求失败: %w", err)
 	}
@@ -1529,7 +1529,7 @@ func CDPStorageUntrackIndexedDBForOrigin(origin string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1545,7 +1545,7 @@ func CDPStorageUntrackIndexedDBForOrigin(origin string) (string, error) {
 	}`, reqID, origin)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 untrackIndexedDBForOrigin 请求失败: %w", err)
 	}
@@ -1643,7 +1643,7 @@ func CDPStorageUntrackIndexedDBForStorageKey(storageKey string) (string, error) 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1659,7 +1659,7 @@ func CDPStorageUntrackIndexedDBForStorageKey(storageKey string) (string, error) 
 	}`, reqID, storageKey)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 untrackIndexedDBForStorageKey 请求失败: %w", err)
 	}
@@ -1757,7 +1757,7 @@ func CDPStorageClearSharedStorageEntries(origin string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1773,7 +1773,7 @@ func CDPStorageClearSharedStorageEntries(origin string) (string, error) {
 	}`, reqID, origin)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 clearSharedStorageEntries 请求失败: %w", err)
 	}
@@ -1869,7 +1869,7 @@ func CDPStorageClearTrustTokens() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1882,7 +1882,7 @@ func CDPStorageClearTrustTokens() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 clearTrustTokens 请求失败: %w", err)
 	}
@@ -1977,7 +1977,7 @@ func CDPStorageDeleteSharedStorageEntry(origin string, key string) (string, erro
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1994,7 +1994,7 @@ func CDPStorageDeleteSharedStorageEntry(origin string, key string) (string, erro
 	}`, reqID, origin, key)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 deleteSharedStorageEntry 请求失败: %w", err)
 	}
@@ -2095,7 +2095,7 @@ func CDPStorageDeleteStorageBucket(storageBucketId string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2111,7 +2111,7 @@ func CDPStorageDeleteStorageBucket(storageBucketId string) (string, error) {
 	}`, reqID, storageBucketId)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 deleteStorageBucket 请求失败: %w", err)
 	}
@@ -2208,7 +2208,7 @@ func CDPStorageGetAffectedUrlsForThirdPartyCookieMetadata(cookieMetadataJson str
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2224,7 +2224,7 @@ func CDPStorageGetAffectedUrlsForThirdPartyCookieMetadata(cookieMetadataJson str
 	}`, reqID, cookieMetadataJson)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getAffectedUrlsForThirdPartyCookieMetadata 请求失败: %w", err)
 	}
@@ -2337,7 +2337,7 @@ func CDPStorageGetInterestGroupDetails(ownerOrigin string, name string) (string,
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2354,7 +2354,7 @@ func CDPStorageGetInterestGroupDetails(ownerOrigin string, name string) (string,
 	}`, reqID, ownerOrigin, name)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getInterestGroupDetails 请求失败: %w", err)
 	}
@@ -2461,7 +2461,7 @@ func CDPStorageGetRelatedWebsiteSets() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2474,7 +2474,7 @@ func CDPStorageGetRelatedWebsiteSets() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getRelatedWebsiteSets 请求失败: %w", err)
 	}
@@ -2574,7 +2574,7 @@ func CDPStorageGetSharedStorageEntries(ownerOrigin string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2590,7 +2590,7 @@ func CDPStorageGetSharedStorageEntries(ownerOrigin string) (string, error) {
 	}`, reqID, ownerOrigin)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getSharedStorageEntries 请求失败: %w", err)
 	}
@@ -2693,7 +2693,7 @@ func CDPStorageGetSharedStorageMetadata(ownerOrigin string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2709,7 +2709,7 @@ func CDPStorageGetSharedStorageMetadata(ownerOrigin string) (string, error) {
 	}`, reqID, ownerOrigin)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getSharedStorageMetadata 请求失败: %w", err)
 	}
@@ -2812,7 +2812,7 @@ func CDPStorageGetStorageKey(origin string, topFrameOrigin string) (string, erro
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2840,7 +2840,7 @@ func CDPStorageGetStorageKey(origin string, topFrameOrigin string) (string, erro
 	}
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getStorageKey 请求失败: %w", err)
 	}
@@ -2936,7 +2936,7 @@ func CDPStorageGetTrustTokens() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2949,7 +2949,7 @@ func CDPStorageGetTrustTokens() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getTrustTokens 请求失败: %w", err)
 	}
@@ -3050,7 +3050,7 @@ func CDPStorageOverrideQuotaForOrigin(origin string, quotaSize int64) (string, e
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3067,7 +3067,7 @@ func CDPStorageOverrideQuotaForOrigin(origin string, quotaSize int64) (string, e
 	}`, reqID, origin, quotaSize)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 overrideQuotaForOrigin 请求失败: %w", err)
 	}
@@ -3167,7 +3167,7 @@ func CDPStorageResetSharedStorageBudget(ownerOrigin string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3183,7 +3183,7 @@ func CDPStorageResetSharedStorageBudget(ownerOrigin string) (string, error) {
 	}`, reqID, ownerOrigin)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 resetSharedStorageBudget 请求失败: %w", err)
 	}
@@ -3279,7 +3279,7 @@ func CDPStorageRunBounceTrackingMitigations() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3292,7 +3292,7 @@ func CDPStorageRunBounceTrackingMitigations() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 runBounceTrackingMitigations 请求失败: %w", err)
 	}
@@ -3385,7 +3385,7 @@ func CDPStorageSendPendingAttributionReports() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3398,7 +3398,7 @@ func CDPStorageSendPendingAttributionReports() (string, error) {
 	}`, reqID)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 sendPendingAttributionReports 请求失败: %w", err)
 	}
@@ -3492,7 +3492,7 @@ func CDPStorageSetAttributionReportingLocalTestingMode(enabled bool) (string, er
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3508,7 +3508,7 @@ func CDPStorageSetAttributionReportingLocalTestingMode(enabled bool) (string, er
 	}`, reqID, enabled)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setAttributionReportingLocalTestingMode 请求失败: %w", err)
 	}
@@ -3601,7 +3601,7 @@ func CDPStorageSetAttributionReportingTracking(enable bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3617,7 +3617,7 @@ func CDPStorageSetAttributionReportingTracking(enable bool) (string, error) {
 	}`, reqID, enable)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setAttributionReportingTracking 请求失败: %w", err)
 	}
@@ -3713,7 +3713,7 @@ func CDPStorageSetInterestGroupAuctionTracking(enable bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3729,7 +3729,7 @@ func CDPStorageSetInterestGroupAuctionTracking(enable bool) (string, error) {
 	}`, reqID, enable)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setInterestGroupAuctionTracking 请求失败: %w", err)
 	}
@@ -3826,7 +3826,7 @@ func CDPStorageSetSharedStorageEntry(ownerOrigin string, key string, value strin
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3844,7 +3844,7 @@ func CDPStorageSetSharedStorageEntry(ownerOrigin string, key string, value strin
 	}`, reqID, ownerOrigin, key, value)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setSharedStorageEntry 请求失败: %w", err)
 	}
@@ -3943,7 +3943,7 @@ func CDPStorageSetSharedStorageTracking(enable bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3959,7 +3959,7 @@ func CDPStorageSetSharedStorageTracking(enable bool) (string, error) {
 	}`, reqID, enable)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setSharedStorageTracking 请求失败: %w", err)
 	}
@@ -4054,7 +4054,7 @@ func CDPStorageSetStorageBucketTracking(enable bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -4070,7 +4070,7 @@ func CDPStorageSetStorageBucketTracking(enable bool) (string, error) {
 	}`, reqID, enable)
 
 	// 发送WebSocket消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setStorageBucketTracking 请求失败: %w", err)
 	}

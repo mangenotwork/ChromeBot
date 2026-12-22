@@ -28,7 +28,7 @@ func CDPDOMSnapshotCaptureSnapshot(options ...DOMSnapshotOption) (string, error)
 	if !DefaultNowTab(false) {
 		return "", nil
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("NowTabWSConn 未连接，无法调用 DOMSnapshot.captureSnapshot")
 	}
 
@@ -75,7 +75,7 @@ func CDPDOMSnapshotCaptureSnapshot(options ...DOMSnapshotOption) (string, error)
 
 	fmt.Println("发送快照消息  -> ", message)
 
-	err = chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, messageBytes)
+	err = chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, messageBytes)
 	if err != nil {
 		log.Println("发送 DOMSnapshot.captureSnapshot 失败:", err)
 		return "", err
@@ -1035,7 +1035,7 @@ func CDPDOMSnapshotDisable() (string, error) {
 	if !DefaultNowTab(false) {
 		return "", nil
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("NowTabWSConn 未连接，无法调用 DOMSnapshot.disable")
 	}
 	reqID := nextMsgID()
@@ -1044,7 +1044,7 @@ func CDPDOMSnapshotDisable() (string, error) {
 		"method": "DOMSnapshot.disable"
 	}`, reqID)
 
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 DOMSnapshot.disable 失败:", err)
 		return "", err
@@ -1076,7 +1076,7 @@ func CDPDOMSnapshotEnable() (string, error) {
 	if !DefaultNowTab(false) {
 		return "", nil
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("NowTabWSConn 未连接，无法调用 DOMSnapshot.enable")
 	}
 	reqID := nextMsgID()
@@ -1085,7 +1085,7 @@ func CDPDOMSnapshotEnable() (string, error) {
 		"method": "DOMSnapshot.enable"
 	}`, reqID)
 
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		log.Println("发送 DOMSnapshot.enable 失败:", err)
 		return "", err

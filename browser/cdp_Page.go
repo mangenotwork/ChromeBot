@@ -58,7 +58,7 @@ func CDPPageAddScriptToEvaluateOnNewDocument(source string) (string, string, err
 	if !DefaultBrowserWS() {
 		return "", "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -74,7 +74,7 @@ func CDPPageAddScriptToEvaluateOnNewDocument(source string) (string, string, err
 	}`, reqID, strconv.Quote(source))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", "", fmt.Errorf("发送 addScriptToEvaluateOnNewDocument 请求失败: %w", err)
 	}
@@ -195,7 +195,7 @@ func CDPPageBringToFront() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -208,7 +208,7 @@ func CDPPageBringToFront() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 bringToFront 请求失败: %w", err)
 	}
@@ -307,7 +307,7 @@ func CDPPageCaptureScreenshot(format string, quality int) (string, string, error
 	if !DefaultBrowserWS() {
 		return "", "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -324,7 +324,7 @@ func CDPPageCaptureScreenshot(format string, quality int) (string, string, error
 	}`, reqID, format, quality)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", "", fmt.Errorf("发送 captureScreenshot 请求失败: %w", err)
 	}
@@ -462,7 +462,7 @@ func CDPPageClose() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -475,7 +475,7 @@ func CDPPageClose() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 close 请求失败: %w", err)
 	}
@@ -590,7 +590,7 @@ func CDPPageCreateIsolatedWorld(frameId string, worldName string, grantUniveralA
 	if !DefaultBrowserWS() {
 		return "", "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -614,7 +614,7 @@ func CDPPageCreateIsolatedWorld(frameId string, worldName string, grantUniveralA
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", "", fmt.Errorf("发送 createIsolatedWorld 请求失败: %w", err)
 	}
@@ -722,7 +722,7 @@ func CDPPageDisable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -735,7 +735,7 @@ func CDPPageDisable() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 disable 请求失败: %w", err)
 	}
@@ -843,7 +843,7 @@ func CDPPageEnable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -856,7 +856,7 @@ func CDPPageEnable() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 enable 请求失败: %w", err)
 	}
@@ -972,7 +972,7 @@ func CDPPageGetAppManifest(manifestId string) (url, data string, errors []AppMan
 	if !DefaultBrowserWS() {
 		return "", "", nil, fmt.Errorf("CDP 未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", "", nil, fmt.Errorf("WebSocket 未连接")
 	}
 
@@ -990,7 +990,7 @@ func CDPPageGetAppManifest(manifestId string) (url, data string, errors []AppMan
 	}`, reqID, params)
 
 	// 发送
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", "", nil, fmt.Errorf("发送失败: %w", err)
 	}
@@ -1141,7 +1141,7 @@ func CDPPageGetFrameTree() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1154,7 +1154,7 @@ func CDPPageGetFrameTree() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getFrameTree 请求失败: %w", err)
 	}
@@ -1304,7 +1304,7 @@ func CDPPageGetLayoutMetrics() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1317,7 +1317,7 @@ func CDPPageGetLayoutMetrics() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getLayoutMetrics 请求失败: %w", err)
 	}
@@ -1453,7 +1453,7 @@ func CDPPageGetNavigationHistory() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1466,7 +1466,7 @@ func CDPPageGetNavigationHistory() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getNavigationHistory 请求失败: %w", err)
 	}
@@ -1620,7 +1620,7 @@ func CDPPageHandleJavaScriptDialog(accept bool, promptText string) (string, erro
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1646,7 +1646,7 @@ func CDPPageHandleJavaScriptDialog(accept bool, promptText string) (string, erro
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 handleJavaScriptDialog 请求失败: %w", err)
 	}
@@ -1749,7 +1749,7 @@ func CDPPageNavigate(url string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1765,7 +1765,7 @@ func CDPPageNavigate(url string) (string, error) {
 	}`, reqID, strconv.Quote(url))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 navigate 请求失败: %w", err)
 	}
@@ -1882,7 +1882,7 @@ func CDPPageNavigateToHistoryEntry(entryId int64) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1898,7 +1898,7 @@ func CDPPageNavigateToHistoryEntry(entryId int64) (string, error) {
 	}`, reqID, entryId)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 navigateToHistoryEntry 请求失败: %w", err)
 	}
@@ -2046,7 +2046,7 @@ func CDPPagePrintToPDF(landscape bool, printBackground bool, paperWidth float64,
 	if !DefaultBrowserWS() {
 		return "", "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2065,7 +2065,7 @@ func CDPPagePrintToPDF(landscape bool, printBackground bool, paperWidth float64,
 	}`, reqID, landscape, printBackground, paperWidth, paperHeight)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", "", fmt.Errorf("发送 printToPDF 请求失败: %w", err)
 	}
@@ -2194,7 +2194,7 @@ func CDPPageReload(ignoreCache bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2210,7 +2210,7 @@ func CDPPageReload(ignoreCache bool) (string, error) {
 	}`, reqID, ignoreCache)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 reload 请求失败: %w", err)
 	}
@@ -2334,7 +2334,7 @@ func CDPPageRemoveScriptToEvaluateOnNewDocument(identifier string) (string, erro
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2350,7 +2350,7 @@ func CDPPageRemoveScriptToEvaluateOnNewDocument(identifier string) (string, erro
 	}`, reqID, identifier)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 removeScriptToEvaluateOnNewDocument 请求失败: %w", err)
 	}
@@ -2457,7 +2457,7 @@ func CDPPageResetNavigationHistory() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2470,7 +2470,7 @@ func CDPPageResetNavigationHistory() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 resetNavigationHistory 请求失败: %w", err)
 	}
@@ -2577,7 +2577,7 @@ func CDPPageSetBypassCSP(bypass bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2593,7 +2593,7 @@ func CDPPageSetBypassCSP(bypass bool) (string, error) {
 	}`, reqID, bypass)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setBypassCSP 请求失败: %w", err)
 	}
@@ -2700,7 +2700,7 @@ func CDPPageSetDocumentContent(frameId string, html string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2724,7 +2724,7 @@ func CDPPageSetDocumentContent(frameId string, html string) (string, error) {
 	}`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setDocumentContent 请求失败: %w", err)
 	}
@@ -2851,7 +2851,7 @@ func CDPPageSetInterceptFileChooserDialog(enabled bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2867,7 +2867,7 @@ func CDPPageSetInterceptFileChooserDialog(enabled bool) (string, error) {
 	}`, reqID, enabled)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setInterceptFileChooserDialog 请求失败: %w", err)
 	}
@@ -2969,7 +2969,7 @@ func CDPPageSetLifecycleEventsEnabled(enabled bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -2983,7 +2983,7 @@ func CDPPageSetLifecycleEventsEnabled(enabled bool) (string, error) {
 		}
 	}`, reqID, enabled)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送生命周期事件开关失败: %w", err)
 	}
@@ -3083,7 +3083,7 @@ func CDPPageStopLoading() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -3096,7 +3096,7 @@ func CDPPageStopLoading() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 stopLoading 请求失败: %w", err)
 	}
@@ -3200,7 +3200,7 @@ func CDPPageAddCompilationCache(url string, cacheData []byte) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP 未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("WebSocket 未连接")
 	}
 
@@ -3218,7 +3218,7 @@ func CDPPageAddCompilationCache(url string, cacheData []byte) (string, error) {
 		}
 	}`, reqID, url, dataBase64)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 addCompilationCache 失败: %w", err)
 	}
@@ -3308,7 +3308,7 @@ func CDPPageCaptureSnapshot(format string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("WebSocket未连接")
 	}
 
@@ -3328,7 +3328,7 @@ func CDPPageCaptureSnapshot(format string) (string, error) {
 	}`, reqID, params)
 
 	// 发送消息
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送captureSnapshot失败: %w", err)
 	}
@@ -3416,7 +3416,7 @@ func CDPPageClearCompilationCache() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3429,7 +3429,7 @@ func CDPPageClearCompilationCache() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 clearCompilationCache 请求失败: %w", err)
 	}
@@ -3521,7 +3521,7 @@ func CDPPageCrash() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -3534,7 +3534,7 @@ func CDPPageCrash() (string, error) {
 	}`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 crash 请求失败: %w", err)
 	}
@@ -3610,7 +3610,7 @@ func CDPPageGenerateTestReport(message string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -3626,7 +3626,7 @@ func CDPPageGenerateTestReport(message string) (string, error) {
 	}`, reqID, strconv.Quote(message))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(messageBody))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(messageBody))
 	if err != nil {
 		return "", fmt.Errorf("发送 generateTestReport 请求失败: %w", err)
 	}
@@ -3688,7 +3688,7 @@ func CDPPageGetAdScriptAncestry(frameId string) (*AdScriptAncestry, string, erro
 	if !DefaultBrowserWS() {
 		return nil, "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return nil, "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -3704,7 +3704,7 @@ func CDPPageGetAdScriptAncestry(frameId string) (*AdScriptAncestry, string, erro
 	}`, reqID, strconv.Quote(frameId))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return nil, "", fmt.Errorf("发送getAdScriptAncestry请求失败: %w", err)
 	}
@@ -3794,7 +3794,7 @@ func CDPPageGetAnnotatedPageContent() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -3805,7 +3805,7 @@ func CDPPageGetAnnotatedPageContent() (string, error) {
 		"method": "Page.getAnnotatedPageContent"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getAnnotatedPageContent 失败: %w", err)
 	}
@@ -3871,7 +3871,7 @@ func CDPPageGetAppId() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP 功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器 WebSocket 未连接")
 	}
 
@@ -3882,7 +3882,7 @@ func CDPPageGetAppId() (string, error) {
 		"method": "Page.getAppId"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 getAppId 请求失败: %w", err)
 	}
@@ -3949,7 +3949,7 @@ func CDPPageGetInstallabilityErrors() ([]InstallabilityError, error) {
 	if !DefaultBrowserWS() {
 		return nil, fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return nil, fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -3960,7 +3960,7 @@ func CDPPageGetInstallabilityErrors() ([]InstallabilityError, error) {
 		"method": "Page.getInstallabilityErrors"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return nil, fmt.Errorf("发送getInstallabilityErrors失败: %w", err)
 	}
@@ -4043,7 +4043,7 @@ func CDPPageGetOriginTrials() ([]OriginTrial, error) {
 	if !DefaultBrowserWS() {
 		return nil, fmt.Errorf("CDP 功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return nil, fmt.Errorf("浏览器 WebSocket 未连接")
 	}
 
@@ -4054,7 +4054,7 @@ func CDPPageGetOriginTrials() ([]OriginTrial, error) {
 		"method": "Page.getOriginTrials"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(msg))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(msg))
 	if err != nil {
 		return nil, fmt.Errorf("发送 getOriginTrials 失败: %w", err)
 	}
@@ -4109,7 +4109,7 @@ func CDPPageGetPermissionsPolicyState(frameID string) ([]PermissionsPolicyFeatur
 	if !DefaultBrowserWS() {
 		return nil, fmt.Errorf("CDP 功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return nil, fmt.Errorf("浏览器 WebSocket 未连接")
 	}
 
@@ -4127,7 +4127,7 @@ func CDPPageGetPermissionsPolicyState(frameID string) ([]PermissionsPolicyFeatur
 		%s
 	}`, reqID, params)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(msg))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(msg))
 	if err != nil {
 		return nil, fmt.Errorf("发送 getPermissionsPolicyState 失败: %w", err)
 	}
@@ -4219,7 +4219,7 @@ func CDPPageGetResourceContent(frameId, url string) (content string, base64 bool
 	if !DefaultBrowserWS() {
 		return "", false, fmt.Errorf("CDP 功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", false, fmt.Errorf("浏览器 WebSocket 未连接")
 	}
 
@@ -4241,7 +4241,7 @@ func CDPPageGetResourceContent(frameId, url string) (content string, base64 bool
 	}`, reqID, paramBytes)
 
 	// 发送
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(msg))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(msg))
 	if err != nil {
 		return "", false, fmt.Errorf("发送请求失败: %w", err)
 	}
@@ -4322,7 +4322,7 @@ func CDPPageGetResourceTree() (*ResourceTree, error) {
 	if !DefaultBrowserWS() {
 		return nil, fmt.Errorf("CDP 功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return nil, fmt.Errorf("浏览器 WebSocket 未连接")
 	}
 
@@ -4333,7 +4333,7 @@ func CDPPageGetResourceTree() (*ResourceTree, error) {
 		"method": "Page.getResourceTree"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(msg))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(msg))
 	if err != nil {
 		return nil, fmt.Errorf("发送 getResourceTree 失败: %w", err)
 	}
@@ -4432,7 +4432,7 @@ func CDPPageProduceCompilationCache(scripts []ProduceCompilationCacheScript) (st
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -4449,7 +4449,7 @@ func CDPPageProduceCompilationCache(scripts []ProduceCompilationCacheScript) (st
 	}`, reqID, scriptBytes)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 produceCompilationCache 请求失败: %w", err)
 	}
@@ -4521,7 +4521,7 @@ func CDPPageScreencastFrameAck(frameNumber int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -4535,7 +4535,7 @@ func CDPPageScreencastFrameAck(frameNumber int) (string, error) {
 		}
 	}`, reqID, frameNumber)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 screencastFrameAck 失败: %w", err)
 	}
@@ -4608,7 +4608,7 @@ func CDPPageSearchInResource(frameId, url, query string, caseSensitive, isRegex 
 	if !DefaultBrowserWS() {
 		return nil, fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return nil, fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -4633,7 +4633,7 @@ func CDPPageSearchInResource(frameId, url, query string, caseSensitive, isRegex 
 	}`, reqID, paramBytes)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return nil, fmt.Errorf("发送 searchInResource 请求失败: %w", err)
 	}
@@ -4708,7 +4708,7 @@ func CDPPageSetAdBlockingEnabled(enabled bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -4722,7 +4722,7 @@ func CDPPageSetAdBlockingEnabled(enabled bool) (string, error) {
 		}
 	}`, reqID, enabled)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setAdBlockingEnabled 请求失败: %w", err)
 	}
@@ -4782,7 +4782,7 @@ func CDPPageSetFontFamilies(fonts FontFamilies) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -4795,7 +4795,7 @@ func CDPPageSetFontFamilies(fonts FontFamilies) (string, error) {
 		"params": %s
 	}`, reqID, paramBytes)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setFontFamilies 失败: %w", err)
 	}
@@ -4871,7 +4871,7 @@ func CDPPageSetFontSizes(fontSizes FontSizes) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -4884,7 +4884,7 @@ func CDPPageSetFontSizes(fontSizes FontSizes) (string, error) {
 		"params": %s
 	}`, reqID, paramBytes)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setFontSizes 失败: %w", err)
 	}
@@ -4954,7 +4954,7 @@ func CDPPageSetPrerenderingAllowed(allowed bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -4968,7 +4968,7 @@ func CDPPageSetPrerenderingAllowed(allowed bool) (string, error) {
 		}
 	}`, reqID, allowed)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setPrerenderingAllowed 请求失败: %w", err)
 	}
@@ -5038,7 +5038,7 @@ func CDPPageSetRPHRegistrationMode(mode RPHRegistrationMode) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -5052,7 +5052,7 @@ func CDPPageSetRPHRegistrationMode(mode RPHRegistrationMode) (string, error) {
 		}
 	}`, reqID, mode)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setRPHRegistrationMode 失败: %w", err)
 	}
@@ -5125,7 +5125,7 @@ func CDPPageSetSPCTransactionMode(mode SPCTransactionMode) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -5139,7 +5139,7 @@ func CDPPageSetSPCTransactionMode(mode SPCTransactionMode) (string, error) {
 		}
 	}`, reqID, mode)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setSPCTransactionMode 失败: %w", err)
 	}
@@ -5215,7 +5215,7 @@ func CDPPageSetWebLifecycleState(state WebLifecycleState) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -5229,7 +5229,7 @@ func CDPPageSetWebLifecycleState(state WebLifecycleState) (string, error) {
 		}
 	}`, reqID, state)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 setWebLifecycleState 失败: %w", err)
 	}
@@ -5298,7 +5298,7 @@ func CDPPageStartScreencast(format string, quality int, maxWidth, maxHeight int)
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -5318,7 +5318,7 @@ func CDPPageStartScreencast(format string, quality int, maxWidth, maxHeight int)
 		"params": %s
 	}`, reqID, paramBytes)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 startScreencast 失败: %w", err)
 	}
@@ -5377,7 +5377,7 @@ func CDPPageStopScreencast() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -5388,7 +5388,7 @@ func CDPPageStopScreencast() (string, error) {
 		"method": "Page.stopScreencast"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 stopScreencast 失败: %w", err)
 	}
@@ -5446,7 +5446,7 @@ func CDPPageWaitForDebugger() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket未连接")
 	}
 
@@ -5457,7 +5457,7 @@ func CDPPageWaitForDebugger() (string, error) {
 		"method": "Page.waitForDebugger"
 	}`, reqID)
 
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 waitForDebugger 失败: %w", err)
 	}

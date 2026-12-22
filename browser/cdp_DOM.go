@@ -28,7 +28,7 @@ func CDPDOMDescribeNode(nodeID int, depth int, pierce bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -46,7 +46,7 @@ func CDPDOMDescribeNode(nodeID int, depth int, pierce bool) (string, error) {
     }`, reqID, nodeID, depth, pierce)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.describeNode 请求失败: %w", err)
 	}
@@ -223,7 +223,7 @@ func CDPDOMDisable() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -236,7 +236,7 @@ func CDPDOMDisable() (string, error) {
     }`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.disable 请求失败: %w", err)
 	}
@@ -352,7 +352,7 @@ func CDPDOMEnable() (string, error) {
 	if !DefaultNowTab(false) {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.NowTabWSConn == nil {
+	if chromeInstance.nowTabWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -365,7 +365,7 @@ func CDPDOMEnable() (string, error) {
     }`, reqID)
 
 	// 发送请求
-	err := chromeInstance.NowTabWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.nowTabWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.enable 请求失败: %w", err)
 	}
@@ -480,7 +480,7 @@ func CDPDOMFocus(nodeID int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -496,7 +496,7 @@ func CDPDOMFocus(nodeID int) (string, error) {
     }`, reqID, nodeID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.focus 请求失败: %w", err)
 	}
@@ -617,7 +617,7 @@ func CDPDOMGetAttributes(nodeID int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -633,7 +633,7 @@ func CDPDOMGetAttributes(nodeID int) (string, error) {
     }`, reqID, nodeID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.getAttributes 请求失败: %w", err)
 	}
@@ -874,7 +874,7 @@ func CDPDOMGetBoxModel(nodeID int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -890,7 +890,7 @@ func CDPDOMGetBoxModel(nodeID int) (string, error) {
     }`, reqID, nodeID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.getBoxModel 请求失败: %w", err)
 	}
@@ -1200,7 +1200,7 @@ func CDPDOMGetDocument(depth int, pierce bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1217,7 +1217,7 @@ func CDPDOMGetDocument(depth int, pierce bool) (string, error) {
     }`, reqID, depth, pierce)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.getDocument 请求失败: %w", err)
 	}
@@ -1826,7 +1826,7 @@ func CDPDOMGetNodeForLocation(x, y int, includeUserAgentShadowDOM, ignorePointer
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -1845,7 +1845,7 @@ func CDPDOMGetNodeForLocation(x, y int, includeUserAgentShadowDOM, ignorePointer
     }`, reqID, x, y, includeUserAgentShadowDOM, ignorePointerEventsNone)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.getNodeForLocation 请求失败: %w", err)
 	}
@@ -2276,7 +2276,7 @@ func CDPDOMGetOuterHTML(nodeID int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2292,7 +2292,7 @@ func CDPDOMGetOuterHTML(nodeID int) (string, error) {
     }`, reqID, nodeID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.getOuterHTML 请求失败: %w", err)
 	}
@@ -2937,7 +2937,7 @@ func CDPDOMHideHighlight() (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -2950,7 +2950,7 @@ func CDPDOMHideHighlight() (string, error) {
     }`, reqID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.hideHighlight 请求失败: %w", err)
 	}
@@ -3356,7 +3356,7 @@ func CDPDOMHighlightNode(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3368,7 +3368,7 @@ func CDPDOMHighlightNode(params string) (string, error) {
     }`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.highlightNode 请求失败: %w", err)
 	}
@@ -3898,7 +3898,7 @@ func CDPDOMHighlightRect(params string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -3911,7 +3911,7 @@ func CDPDOMHighlightRect(params string) (string, error) {
     }`, reqID, params)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.highlightRect 请求失败: %w", err)
 	}
@@ -4490,7 +4490,7 @@ func CDPDOMMoveTo(nodeID, targetNodeID, insertBeforeNodeID int) (string, error) 
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -4508,7 +4508,7 @@ func CDPDOMMoveTo(nodeID, targetNodeID, insertBeforeNodeID int) (string, error) 
     }`, reqID, nodeID, targetNodeID, insertBeforeNodeID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.moveTo 请求失败: %w", err)
 	}
@@ -5089,7 +5089,7 @@ func CDPDOMQuerySelector(nodeID int, selector string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -5106,7 +5106,7 @@ func CDPDOMQuerySelector(nodeID int, selector string) (string, error) {
     }`, reqID, nodeID, selector)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.querySelector 请求失败: %w", err)
 	}
@@ -5782,7 +5782,7 @@ func CDPDOMQuerySelectorAll(nodeID int, selector string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -5799,7 +5799,7 @@ func CDPDOMQuerySelectorAll(nodeID int, selector string) (string, error) {
     }`, reqID, nodeID, selector)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.querySelectorAll 请求失败: %w", err)
 	}
@@ -6607,7 +6607,7 @@ func CDPDOMRemoveAttribute(nodeID int, name string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -6624,7 +6624,7 @@ func CDPDOMRemoveAttribute(nodeID int, name string) (string, error) {
     }`, reqID, nodeID, name)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.removeAttribute 请求失败: %w", err)
 	}
@@ -7295,7 +7295,7 @@ func CDPDOMRemoveNode(nodeID int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -7311,7 +7311,7 @@ func CDPDOMRemoveNode(nodeID int) (string, error) {
     }`, reqID, nodeID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.removeNode 请求失败: %w", err)
 	}
@@ -8192,7 +8192,7 @@ func CDPDOMRequestChildNodes(nodeID, depth int, pierce bool) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -8210,7 +8210,7 @@ func CDPDOMRequestChildNodes(nodeID, depth int, pierce bool) (string, error) {
     }`, reqID, nodeID, depth, pierce)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.requestChildNodes 请求失败: %w", err)
 	}
@@ -8932,7 +8932,7 @@ func CDPDOMRequestNode(backendNodeID int) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -8948,7 +8948,7 @@ func CDPDOMRequestNode(backendNodeID int) (string, error) {
     }`, reqID, backendNodeID)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.requestNode 请求失败: %w", err)
 	}
@@ -9728,7 +9728,7 @@ func CDPDOMResolveNode(nodeID, backendNodeID int, objectGroup string, executionC
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -9764,7 +9764,7 @@ func CDPDOMResolveNode(nodeID, backendNodeID int, objectGroup string, executionC
     }`, reqID, string(paramsJSON))
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.resolveNode 请求失败: %w", err)
 	}
@@ -10667,7 +10667,7 @@ func CDPDOMScrollIntoViewIfNeeded(nodeID int, rect *DOMRect) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -10695,7 +10695,7 @@ func CDPDOMScrollIntoViewIfNeeded(nodeID int, rect *DOMRect) (string, error) {
     }`, reqID, string(paramsJSON))
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.scrollIntoViewIfNeeded 请求失败: %w", err)
 	}
@@ -11461,7 +11461,7 @@ func CDPDOMSetAttributesAsText(nodeID int, text, name string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -11490,7 +11490,7 @@ func CDPDOMSetAttributesAsText(nodeID int, text, name string) (string, error) {
     }`, reqID, string(paramsJSON))
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.setAttributesAsText 请求失败: %w", err)
 	}
@@ -12316,7 +12316,7 @@ func CDPDOMSetAttributeValue(nodeID int, name, value string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -12334,7 +12334,7 @@ func CDPDOMSetAttributeValue(nodeID int, name, value string) (string, error) {
     }`, reqID, nodeID, name, value)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.setAttributeValue 请求失败: %w", err)
 	}
@@ -13231,7 +13231,7 @@ func CDPDOMSetFileInputFiles(nodeID int, files []string, backendNodeID int) (str
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -13260,7 +13260,7 @@ func CDPDOMSetFileInputFiles(nodeID int, files []string, backendNodeID int) (str
     }`, reqID, string(paramsJSON))
 
 	// 发送请求
-	err = chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err = chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.setFileInputFiles 请求失败: %w", err)
 	}
@@ -14234,7 +14234,7 @@ func CDPDOMSetNodeName(nodeID int, name string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -14251,7 +14251,7 @@ func CDPDOMSetNodeName(nodeID int, name string) (string, error) {
     }`, reqID, nodeID, name)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.setNodeName 请求失败: %w", err)
 	}
@@ -15179,7 +15179,7 @@ func CDPDOMSetNodeValue(nodeID int, value string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -15196,7 +15196,7 @@ func CDPDOMSetNodeValue(nodeID int, value string) (string, error) {
     }`, reqID, nodeID, value)
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.setNodeValue 请求失败: %w", err)
 	}
@@ -16214,7 +16214,7 @@ func CDPDOMSetOuterHTML(nodeID int, outerHTML string) (string, error) {
 	if !DefaultBrowserWS() {
 		return "", fmt.Errorf("CDP功能未启用")
 	}
-	if chromeInstance.BrowserWSConn == nil {
+	if chromeInstance.browserWS() == nil {
 		return "", fmt.Errorf("浏览器WebSocket连接未建立")
 	}
 
@@ -16231,7 +16231,7 @@ func CDPDOMSetOuterHTML(nodeID int, outerHTML string) (string, error) {
     }`, reqID, nodeID, escapeString(outerHTML))
 
 	// 发送请求
-	err := chromeInstance.BrowserWSConn.WriteMessage(websocket.TextMessage, []byte(message))
+	err := chromeInstance.browserWS().WriteMessage(websocket.TextMessage, []byte(message))
 	if err != nil {
 		return "", fmt.Errorf("发送 DOM.setOuterHTML 请求失败: %w", err)
 	}
